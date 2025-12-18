@@ -1,0 +1,323 @@
+{
+  "status": "success",
+  "analysis_timestamp": "2025-09-26T15:01:47.416745",
+  "profile_analysis": {
+    "current_role": "Not specified",
+    "industry": "Technology",
+    "seniority_level": "Senior",
+    "key_skills": [
+      "first aid t raining",
+      "interdisciplinary",
+      "leadership",
+      "and public speaking",
+      "education",
+      "grade: 95",
+      "communication",
+      "filled with multiple moving",
+      "organization skills"
+    ],
+    "interests": [],
+    "companies": [],
+    "education": [
+      "university singapore",
+      "university singapore",
+      "college (k olese kanisius)"
+    ],
+    "priority_keywords": [
+      "urgent",
+      "important",
+      "deadline",
+      "team meeting",
+      "project milestone",
+      "client review",
+      "deployment",
+      "bug",
+      "system down",
+      "release"
+    ],
+    "networking_style": "Formal",
+    "response_patterns": {
+      "response_time": "Same day for important items",
+      "preferred_length": "Detailed but concise",
+      "decision_making": "Tactical and operational focus"
+    },
+    "stakeholder_importance": [
+      "clients",
+      "customers",
+      "team leads",
+      "department heads",
+      "key clients",
+      "developers",
+      "product managers",
+      "tech leads"
+    ],
+    "business_focus": [],
+    "communication_preferences": {
+      "tone": "Professional",
+      "detail_level": "Detailed",
+      "response_expectation": "Thoughtful response",
+      "meeting_preference": "Detailed planning sessions"
+    }
+  },
+  "personalization_rules": {
+    "priority_adjustments": {
+      "keywords": [
+        "urgent",
+        "important",
+        "deadline",
+        "team meeting",
+        "project milestone",
+        "client review",
+        "deployment",
+        "bug",
+        "system down",
+        "release"
+      ],
+      "stakeholder_boost": [
+        "clients",
+        "customers",
+        "team leads",
+        "department heads",
+        "key clients",
+        "developers",
+        "product managers",
+        "tech leads"
+      ],
+      "industry_focus": []
+    },
+    "category_preferences": {
+      "industry": "Technology",
+      "seniority_level": "Senior",
+      "key_skills": [
+        "first aid t raining",
+        "interdisciplinary",
+        "leadership",
+        "and public speaking",
+        "education",
+        "grade: 95",
+        "communication",
+        "filled with multiple moving",
+        "organization skills"
+      ]
+    },
+    "communication_style": {
+      "tone": "Professional",
+      "detail_level": "Detailed",
+      "response_expectation": "Thoughtful response",
+      "meeting_preference": "Detailed planning sessions"
+    },
+    "response_patterns": {
+      "response_time": "Same day for important items",
+      "preferred_length": "Detailed but concise",
+      "decision_making": "Tactical and operational focus"
+    },
+    "created_at": "2025-09-26T15:01:22.478329"
+  },
+  "learning_analysis": {
+    "skill_gaps": [
+      {
+        "skill": "Cloud Computing",
+        "importance": "Critical",
+        "current_level": "None",
+        "target_level": "Intermediate",
+        "reason": "Essential for technology professionals",
+        "impact": "Will enhance career prospects in technology"
+      },
+      {
+        "skill": "AI/Machine Learning",
+        "importance": "Critical",
+        "current_level": "None",
+        "target_level": "Intermediate",
+        "reason": "Essential for technology professionals",
+        "impact": "Will enhance career prospects in technology"
+      },
+      {
+        "skill": "Cybersecurity",
+        "importance": "Critical",
+        "current_level": "None",
+        "target_level": "Intermediate",
+        "reason": "Essential for technology professionals",
+        "impact": "Will enhance career prospects in technology"
+      },
+      {
+        "skill": "Data Analytics",
+        "importance": "Critical",
+        "current_level": "None",
+        "target_level": "Intermediate",
+        "reason": "Essential for technology professionals",
+        "impact": "Will enhance career prospects in technology"
+      },
+      {
+        "skill": "DevOps",
+        "importance": "High",
+        "current_level": "None",
+        "target_level": "Beginner",
+        "reason": "Essential for technology professionals",
+        "impact": "Will enhance career prospects in technology"
+      },
+      {
+        "skill": "API Development",
+        "importance": "High",
+        "current_level": "None",
+        "target_level": "Beginner",
+        "reason": "Essential for technology professionals",
+        "impact": "Will enhance career prospects in technology"
+      },
+      {
+        "skill": "Mobile Development",
+        "importance": "High",
+        "current_level": "None",
+        "target_level": "Beginner",
+        "reason": "Essential for technology professionals",
+        "impact": "Will enhance career prospects in technology"
+      },
+      {
+        "skill": "System Architecture",
+        "importance": "High",
+        "current_level": "None",
+        "target_level": "Beginner",
+        "reason": "Essential for technology professionals",
+        "impact": "Will enhance career prospects in technology"
+      }
+    ],
+    "learning_priorities": [
+      {
+        "category": "Technical",
+        "skills": [
+          "Cloud Computing",
+          "AI/Machine Learning",
+          "Cybersecurity"
+        ],
+        "timeline": "3-6 months",
+        "rationale": "Critical skills for career advancement"
+      }
+    ],
+    "microlearning_tips": [
+      {
+        "skill": "Cloud Computing",
+        "daily_tips": [
+          "Read 1 article about Cloud Computing (10 min)",
+          "Watch a short tutorial on Cloud Computing (15 min)"
+        ],
+        "weekly_goals": [
+          "Complete a small project using Cloud Computing"
+        ],
+        "resources": [
+          "LinkedIn Learning",
+          "Coursera",
+          "YouTube"
+        ],
+        "practice_methods": [
+          "Apply Cloud Computing in current work projects"
+        ]
+      },
+      {
+        "skill": "AI/Machine Learning",
+        "daily_tips": [
+          "Read 1 article about AI/Machine Learning (10 min)",
+          "Watch a short tutorial on AI/Machine Learning (15 min)"
+        ],
+        "weekly_goals": [
+          "Complete a small project using AI/Machine Learning"
+        ],
+        "resources": [
+          "LinkedIn Learning",
+          "Coursera",
+          "YouTube"
+        ],
+        "practice_methods": [
+          "Apply AI/Machine Learning in current work projects"
+        ]
+      },
+      {
+        "skill": "Cybersecurity",
+        "daily_tips": [
+          "Read 1 article about Cybersecurity (10 min)",
+          "Watch a short tutorial on Cybersecurity (15 min)"
+        ],
+        "weekly_goals": [
+          "Complete a small project using Cybersecurity"
+        ],
+        "resources": [
+          "LinkedIn Learning",
+          "Coursera",
+          "YouTube"
+        ],
+        "practice_methods": [
+          "Apply Cybersecurity in current work projects"
+        ]
+      },
+      {
+        "skill": "Data Analytics",
+        "daily_tips": [
+          "Read 1 article about Data Analytics (10 min)",
+          "Watch a short tutorial on Data Analytics (15 min)"
+        ],
+        "weekly_goals": [
+          "Complete a small project using Data Analytics"
+        ],
+        "resources": [
+          "LinkedIn Learning",
+          "Coursera",
+          "YouTube"
+        ],
+        "practice_methods": [
+          "Apply Data Analytics in current work projects"
+        ]
+      },
+      {
+        "skill": "DevOps",
+        "daily_tips": [
+          "Read 1 article about DevOps (10 min)",
+          "Watch a short tutorial on DevOps (15 min)"
+        ],
+        "weekly_goals": [
+          "Complete a small project using DevOps"
+        ],
+        "resources": [
+          "LinkedIn Learning",
+          "Coursera",
+          "YouTube"
+        ],
+        "practice_methods": [
+          "Apply DevOps in current work projects"
+        ]
+      }
+    ],
+    "learning_checklist": [
+      {
+        "category": "Foundation Skills",
+        "items": [
+          {
+            "task": "Learn basics of Cloud Computing",
+            "estimated_time": "2-4 weeks",
+            "difficulty": "Beginner",
+            "prerequisite": "None",
+            "outcome": "Basic understanding and practical knowledge"
+          }
+        ]
+      }
+    ],
+    "career_progression": {
+      "next_role_suggestions": [
+        "Senior Not specified"
+      ],
+      "key_skills_for_advancement": [
+        "Team Leadership",
+        "Project Management",
+        "Mentoring",
+        "Strategic Thinking"
+      ],
+      "industry_trends": [
+        "Technology Digital Transformation"
+      ],
+      "networking_focus": [
+        "Technology professionals",
+        "Industry leaders"
+      ]
+    },
+    "generated_by": "rule_based_analysis",
+    "analysis_date": "2025-09-26T15:01:47.416723"
+  },
+  "raw_text_preview": "325 connections\nHans Himawan , Ernestus R evan Yogantara Arjuna , and 34 other mutual\nconnections\nMessage\n He/Him  \n--\nJakarta Metropolitan Area  \u00b7 Contact infoDhammananda Justin (Nanda) Y u \u00b7 1st\nNanyang T echnological University Singapore\nMore\nAbout\nHi, I'm Nanda.\nMy fascination with life\u2019s intricacies began in elementary school, sparking a lifelong\npassion for biology and a pursuit of medicine. I'm committed to learning, \u2026\u2026see more\nTop skills\nCommunication \u2022 Leadership \u2022 Organization Skills \u2022..."
+}

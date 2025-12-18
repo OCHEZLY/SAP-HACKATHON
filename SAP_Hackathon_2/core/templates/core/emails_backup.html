@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Unread Gmail Messages</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            height: 100%;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            overflow-y: auto !important;
+            overflow-x: hidden;
+            display: block !important;
+            align-items: initial !important;
+            justify-content: initial !important;
+            position: static !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        
+        /* Hide any background elements from main CSS */
+        .background-shapes,
+        .shape {
+            display: none !important;
+        }
+        
+        .email-container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 999;
+        }
+        
+        .email-item {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin: 15px 0;
+            padding: 20px;
+            background: #fff8e1;
+            transition: all 0.3s ease;
+            position: relative;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .email-item.marking-read {
+            opacity: 0.5;
+            transform: scale(0.98);
+        }
+        
+        .email-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .email-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .email-subject {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+        }
+        
+        .email-sender {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 5px;
+            word-wrap: break-word;
+        }
+        
+        .email-date {
+            color: #999;
+            font-size: 0.85em;
+        }
+        
+        .unread-badge {
+            position: absolute;
+            top: 10px;
+            right: 140px;
+            background: #ff9800;
+            color: white;
+            font-size: 0.7em;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        
+        .mark-read-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .mark-read-btn:hover {
+            background: #45a049;
+            transform: translateY(-1px);
+        }
+        
+        .mark-read-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .email-body {
+            color: #555;
+            line-height: 1.6;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: none;
+            overflow: visible;
+        }
+        
+        .back-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            z-index: 1000;
+        }
+        
+        .back-button:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            color: white !important;
+        }
+        
+        .no-emails {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 60px 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .page-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+        
+        .email-count {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .info-message {
+            background: #e8f5e8;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        /* Override any conflicting styles */
+        .container {
+            display: none !important;
+        }
+        
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .email-container {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .page-title {
+                font-size: 1.8em;
+            }
+            
+            .back-button {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+            
+            .unread-badge {
+                right: 90px;
+            }
+            
+            .mark-read-btn {
+                padding: 6px 12px;
+                font-size: 0.7em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <a href="{% url 'index' %}" class="back-button">← Back to Home</a>
+        
+        <h1 class="page-title">Unread Gmail Messages</h1>
+        
+        {% if emails %}
+            <div class="info-message">
+                📧 Found {{ emails|length }} unread email{{ emails|length|pluralize }} - Click "Mark as Read" to mark them as read in Gmail
+            </div>
+            {% for email in emails %}
+                <div class="email-item" data-email-id="{{ email.id }}">
+                    <div class="unread-badge">Unread</div>
+                    <button class="mark-read-btn" onclick="markAsRead('{{ email.id }}', this)">Mark as Read</button>
+                    <br>
+                    <div class="email-header">
+                        <div class="email-subject">{{ email.subject }}</div>
+                        <div class="email-sender">From: {{ email.sender }}</div>
+                        <div class="email-date">{{ email.date }}</div>
+                    </div>
+                    <div class="email-body">{{ email.body }}</div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-emails">
+                <p>🎉 No unread emails found!</p>
+                <p>Your inbox is all caught up.</p>
+                <p>Check back later for new messages.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        async function markAsRead(messageId, button) {
+            const emailItem = button.closest('.email-item');
+            
+            // Disable button and show loading state
+            button.disabled = true;
+            button.textContent = 'Marking...';
+            emailItem.classList.add('marking-read');
+            
+            try {
+                const response = await fetch('/mark-read/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message_id: messageId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Successfully marked as read - remove email from view
+                    emailItem.style.transform = 'translateX(100%)';
+                    emailItem.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        emailItem.remove();
+                        
+                        // Check if any emails left
+                        const remainingEmails = document.querySelectorAll('.email-item');
+                        if (remainingEmails.length === 0) {
+                            location.reload(); // Refresh to show "no emails" message
+                        }
+                    }, 300);
+                } else {
+                    // Error occurred
+                    alert('Error marking email as read: ' + (data.error || 'Unknown error'));
+                    button.disabled = false;
+                    button.textContent = 'Mark as Read';
+                    emailItem.classList.remove('marking-read');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Network error occurred');
+                button.disabled = false;
+                button.textContent = 'Mark as Read';
+                emailItem.classList.remove('marking-read');
+            }
+        }
+    </script>
+</body>
+</html>

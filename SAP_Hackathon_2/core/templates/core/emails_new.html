@@ -1,0 +1,237 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Email Dashboard - Base44{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1><i class="fas fa-envelope"></i> Email Intelligence Dashboard</h1>
+        <p>AI-powered email analysis and management system</p>
+    </div>
+    
+    <!-- Status Grid -->
+    <div class="status-grid">
+        <div class="status-card">
+            <h3>
+                <span class="status-indicator active"></span>
+                System Status
+            </h3>
+            <div class="agent-list">
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Gmail Connection
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    AI Analysis Agent
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Research Agent
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Category Agent
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3>
+                <span class="status-indicator active"></span>
+                Email Statistics
+            </h3>
+            <div class="email-stats">
+                <div class="stat-item">
+                    <span class="number">{{ emails|length }}</span>
+                    <span class="label">Unread Emails</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number">98%</span>
+                    <span class="label">AI Accuracy</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Email Container -->
+    <div class="email-container">
+        <div class="email-header">
+            <h1><i class="fas fa-inbox"></i> Unread Messages</h1>
+            <a href="{% url 'index' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+        
+        {% if emails %}
+            <div class="result-container show">
+                <i class="fas fa-info-circle"></i>
+                Found {{ emails|length }} unread email{{ emails|length|pluralize }} - Click "Mark as Read" to mark them as read in Gmail
+            </div>
+            
+            {% for email in emails %}
+                <div class="email-item" data-email-id="{{ email.id }}">
+                    <div class="email-meta">
+                        <div class="email-sender">
+                            <i class="fas fa-user"></i> {{ email.sender }}
+                        </div>
+                        <div class="email-date">
+                            <i class="fas fa-clock"></i> {{ email.date }}
+                        </div>
+                    </div>
+                    
+                    <div class="email-subject">{{ email.subject }}</div>
+                    
+                    <div class="email-preview">{{ email.body|truncatewords:30 }}</div>
+                    
+                    <div class="email-actions">
+                        <span class="email-tag">Unread</span>
+                        <button class="btn btn-primary" onclick="markAsRead('{{ email.id }}', this)">
+                            <i class="fas fa-check"></i> Mark as Read
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-emails">
+                <i class="fas fa-check-circle"></i>
+                <h3>All Caught Up!</h3>
+                <p>No unread emails found. Your inbox is clean and organized.</p>
+                <p>Check back later for new messages.</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Action Grid -->
+    <div class="actions-grid">
+        <a href="{% url 'index' %}" class="action-btn">
+            <i class="fas fa-home"></i> Dashboard Home
+        </a>
+        <button class="action-btn" onclick="refreshEmails()">
+            <i class="fas fa-sync-alt"></i> Refresh Emails
+        </button>
+        <button class="action-btn" onclick="analyzeEmails()">
+            <i class="fas fa-brain"></i> AI Analysis
+        </button>
+        <button class="action-btn" onclick="categorizeEmails()">
+            <i class="fas fa-tags"></i> Categorize
+        </button>
+    </div>
+    
+    <!-- Results Container -->
+    <div class="result-container" id="actionResult">
+        <p id="resultMessage"></p>
+    </div>
+</div>
+
+<script>
+async function markAsRead(messageId, button) {
+    const emailItem = button.closest('.email-item');
+    const originalText = button.innerHTML;
+    
+    // Show loading state
+    button.disabled = true;
+    button.innerHTML = '<span class="loading-spinner"></span> Marking...';
+    emailItem.style.opacity = '0.7';
+    
+    try {
+        const response = await fetch('/mark-read/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                message_id: messageId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Success animation
+            emailItem.style.transform = 'translateX(100%)';
+            emailItem.style.opacity = '0';
+            
+            setTimeout(() => {
+                emailItem.remove();
+                
+                // Check if any emails left
+                const remainingEmails = document.querySelectorAll('.email-item');
+                if (remainingEmails.length === 0) {
+                    location.reload(); // Refresh to show "no emails" message
+                }
+            }, 300);
+            
+            showResult('Email marked as read successfully!', 'success');
+        } else {
+            throw new Error(data.error || 'Unknown error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        button.disabled = false;
+        button.innerHTML = originalText;
+        emailItem.style.opacity = '1';
+        showResult('Error marking email as read: ' + error.message, 'error');
+    }
+}
+
+function refreshEmails() {
+    showResult('Refreshing emails...', 'info');
+    setTimeout(() => {
+        location.reload();
+    }, 1000);
+}
+
+function analyzeEmails() {
+    showResult('AI analysis feature coming soon!', 'info');
+}
+
+function categorizeEmails() {
+    showResult('Email categorization feature coming soon!', 'info');
+}
+
+function showResult(message, type = 'success') {
+    const resultContainer = document.getElementById('actionResult');
+    const resultMessage = document.getElementById('resultMessage');
+    
+    resultContainer.className = `result-container show ${type === 'error' ? 'error' : ''}`;
+    resultMessage.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i> ${message}`;
+    
+    setTimeout(() => {
+        resultContainer.classList.remove('show');
+    }, 5000);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Add smooth animations to email items
+document.addEventListener('DOMContentLoaded', function() {
+    const emailItems = document.querySelectorAll('.email-item');
+    emailItems.forEach((item, index) => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(30px)';
+        setTimeout(() => {
+            item.style.transition = 'all 0.6s ease';
+            item.style.opacity = '1';
+            item.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

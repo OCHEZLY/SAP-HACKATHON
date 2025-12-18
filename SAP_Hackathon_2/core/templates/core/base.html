@@ -1,0 +1,220 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sortify - AI-Powered Email Intelligence{% endblock %}</title>
+    <meta name="description" content="Transform your email workflow with AI-powered analysis, categorization, and insights. Professional email intelligence for modern businesses.">
+    
+    <!-- Prevent caching of authenticated content -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="{% static 'core/base44-main.css' %}">
+    <link rel="stylesheet" href="{% static 'core/base44-dashboard.css' %}">
+    <style>
+        /* Sortify Brand Identity */
+        :root {
+            --sortify-primary: #6366f1;
+            --sortify-secondary: #8b5cf6;
+            --sortify-accent: #06b6d4;
+            --sortify-success: #10b981;
+            --sortify-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+        
+        .nav-brand h2 {
+            background: var(--sortify-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        
+        .footer-brand h3 {
+            background: var(--sortify-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        
+        .btn-primary {
+            background: var(--sortify-gradient) !important;
+            border: none !important;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+        
+        .nav-link.logout-nav-btn:hover {
+            color: #dc2626 !important;
+            text-decoration: underline;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h2><i class="fas fa-sort"></i> Sortify</h2>
+            </div>
+            <div class="nav-menu">
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'emails' %}" class="nav-link">Emails</a>
+                <a href="{% url 'priority_emails' %}" class="nav-link">Priority View</a>
+                <a href="{% url 'category_emails' %}" class="nav-link">Categories</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'personalization' %}" class="nav-link">Personalization</a>
+
+                {% if gmail_authenticated %}
+                    <button id="logoutBtn" class="nav-link logout-nav-btn" onclick="logoutGmailFromNav()" style="background: none; border: none; color: #ef4444; cursor: pointer;">
+                        <i class="fas fa-sign-out-alt"></i> Logout Gmail
+                    </button>
+                {% else %}
+                    <a href="{% url 'gmail_oauth_initiate' %}" class="nav-link btn-primary">Login Gmail</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3><i class="fas fa-sort"></i> Sortify</h3>
+                    <p>AI-powered email intelligence that transforms your workflow.</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-section">
+                        <h4>Product</h4>
+                        <a href="#features">Features</a>
+                        <a href="{% url 'emails' %}">Dashboard</a>
+                        <a href="#pricing">Pricing</a>
+                    </div>
+                    <div class="footer-section">
+                        <h4>Company</h4>
+                        <a href="#about">About</a>
+                        <a href="#contact">Contact</a>
+                        <a href="#careers">Careers</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Sortify. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Global logout function for navigation
+        function logoutGmailFromNav() {
+            if (!confirm('Are you sure you want to logout from Gmail?')) {
+                return;
+            }
+            
+            fetch('/api/gmail/logout/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Clear all browser storage
+                    clearAllCache();
+                    
+                    alert('Successfully logged out from Gmail and cleared all cache');
+                    
+                    // Redirect to home page with cache busting
+                    window.location.href = '/?t=' + new Date().getTime();
+                } else {
+                    alert('Error logging out: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error logging out from Gmail');
+            });
+        }
+        
+        // Function to clear all browser cache and storage
+        function clearAllCache() {
+            try {
+                // Clear localStorage
+                if (typeof(Storage) !== "undefined") {
+                    localStorage.clear();
+                    console.log('localStorage cleared');
+                }
+                
+                // Clear sessionStorage
+                if (typeof(Storage) !== "undefined") {
+                    sessionStorage.clear();
+                    console.log('sessionStorage cleared');
+                }
+                
+                // Clear any cookies (except CSRF token)
+                document.cookie.split(";").forEach(function(c) { 
+                    document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+                });
+                console.log('Cookies cleared');
+                
+                // Clear browser cache programmatically (if supported)
+                if ('caches' in window) {
+                    caches.keys().then(function(names) {
+                        names.forEach(function(name) {
+                            caches.delete(name);
+                        });
+                    });
+                    console.log('Browser cache cleared');
+                }
+                
+            } catch (error) {
+                console.error('Error clearing cache:', error);
+            }
+        }
+        
+        // Helper function to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Check authentication status on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Any additional initialization can go here
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

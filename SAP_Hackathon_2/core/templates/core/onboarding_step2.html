@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 2: Personal Preferences - Sortify</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/base44-main.css' %}">
+    <style>
+        .onboarding-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .step-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .step-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 30px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .help-text {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .example-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .example-tag {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .example-tag:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .save-button {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 10px;
+        }
+        
+        .skip-button {
+            background: transparent;
+            color: #666;
+            padding: 12px 30px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px;
+        }
+        
+        .next-button {
+            background: #28a745;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 10px;
+            display: none;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 8px;
+            color: #155724;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="onboarding-container">
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 67%;"></div>
+        </div>
+        
+        <div class="step-header">
+            <div class="step-number">2</div>
+            <h1>Personal Preferences (Optional)</h1>
+            <p>Help our AI better understand your priorities by setting up your preferences. This will improve email categorization and priority detection.</p>
+        </div>
+        
+        <form id="preferencesForm">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="priority_keywords">Priority Keywords</label>
+                <textarea id="priority_keywords" name="priority_keywords" placeholder="urgent, deadline, meeting, project, client, important">{{ preferences.priority_keywords }}</textarea>
+                <div class="help-text">Words that indicate high-priority emails (comma-separated)</div>
+                <div class="example-tags">
+                    <span class="example-tag" onclick="addKeyword('urgent')">urgent</span>
+                    <span class="example-tag" onclick="addKeyword('deadline')">deadline</span>
+                    <span class="example-tag" onclick="addKeyword('meeting')">meeting</span>
+                    <span class="example-tag" onclick="addKeyword('project')">project</span>
+                    <span class="example-tag" onclick="addKeyword('client')">client</span>
+                    <span class="example-tag" onclick="addKeyword('important')">important</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="work_domains">Work Domains</label>
+                <textarea id="work_domains" name="work_domains" placeholder="technology, software, consulting, finance, healthcare">{{ preferences.work_domains }}</textarea>
+                <div class="help-text">Your industry or work areas (comma-separated)</div>
+                <div class="example-tags">
+                    <span class="example-tag" onclick="addDomain('technology')">technology</span>
+                    <span class="example-tag" onclick="addDomain('software')">software</span>
+                    <span class="example-tag" onclick="addDomain('consulting')">consulting</span>
+                    <span class="example-tag" onclick="addDomain('finance')">finance</span>
+                    <span class="example-tag" onclick="addDomain('healthcare')">healthcare</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="important_contacts">Important Contacts</label>
+                <textarea id="important_contacts" name="important_contacts" placeholder="boss@company.com, client@important.com, @company.com">{{ preferences.important_contacts }}</textarea>
+                <div class="help-text">Email addresses or domains that should be prioritized (comma-separated)</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="timezone">Timezone</label>
+                <select id="timezone" name="timezone">
+                    <option value="UTC" {% if preferences.timezone == 'UTC' %}selected{% endif %}>UTC</option>
+                    <option value="US/Eastern" {% if preferences.timezone == 'US/Eastern' %}selected{% endif %}>Eastern Time (US)</option>
+                    <option value="US/Central" {% if preferences.timezone == 'US/Central' %}selected{% endif %}>Central Time (US)</option>
+                    <option value="US/Mountain" {% if preferences.timezone == 'US/Mountain' %}selected{% endif %}>Mountain Time (US)</option>
+                    <option value="US/Pacific" {% if preferences.timezone == 'US/Pacific' %}selected{% endif %}>Pacific Time (US)</option>
+                    <option value="Europe/London" {% if preferences.timezone == 'Europe/London' %}selected{% endif %}>London</option>
+                    <option value="Europe/Paris" {% if preferences.timezone == 'Europe/Paris' %}selected{% endif %}>Paris</option>
+                    <option value="Asia/Tokyo" {% if preferences.timezone == 'Asia/Tokyo' %}selected{% endif %}>Tokyo</option>
+                    <option value="Asia/Singapore" {% if preferences.timezone == 'Asia/Singapore' %}selected{% endif %}>Singapore</option>
+                </select>
+            </div>
+        </form>
+        
+        <div class="success-message" id="successMessage">
+            ✅ Preferences saved successfully!
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <button class="skip-button" onclick="skipStep()">Skip this step</button>
+            <button class="save-button" onclick="savePreferences()">Save Preferences</button>
+            <button class="next-button" id="nextButton" onclick="nextStep()">Continue to Dashboard</button>
+        </div>
+    </div>
+
+    <script>
+        function addKeyword(keyword) {
+            const textarea = document.getElementById('priority_keywords');
+            const current = textarea.value.trim();
+            if (current && !current.endsWith(',')) {
+                textarea.value = current + ', ' + keyword;
+            } else {
+                textarea.value = current + keyword;
+            }
+        }
+        
+        function addDomain(domain) {
+            const textarea = document.getElementById('work_domains');
+            const current = textarea.value.trim();
+            if (current && !current.endsWith(',')) {
+                textarea.value = current + ', ' + domain;
+            } else {
+                textarea.value = current + domain;
+            }
+        }
+        
+        function savePreferences() {
+            const formData = new FormData();
+            formData.append('action', 'save');
+            formData.append('priority_keywords', document.getElementById('priority_keywords').value);
+            formData.append('work_domains', document.getElementById('work_domains').value);
+            formData.append('important_contacts', document.getElementById('important_contacts').value);
+            formData.append('timezone', document.getElementById('timezone').value);
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+            
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('successMessage').style.display = 'block';
+                    document.getElementById('nextButton').style.display = 'inline-block';
+                } else {
+                    alert('Error saving preferences: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                alert('Error saving preferences: ' + error);
+            });
+        }
+        
+        function skipStep() {
+            window.location.href = "{% url 'onboarding_complete' %}";
+        }
+        
+        function nextStep() {
+            window.location.href = "{% url 'onboarding_complete' %}";
+        }
+    </script>
+</body>
+</html>

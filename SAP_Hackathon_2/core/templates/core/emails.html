@@ -1,0 +1,1632 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Email Dashboard - Sortify{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1><i class="fas fa-sort-amount-down"></i> Sortify Email Intelligence Dashboard</h1>
+        <p>AI-powered email analysis and management system</p>
+    </div>
+    
+    <!-- Status Grid -->
+    <div class="status-grid">
+        <div class="status-card">
+            <h3>
+                <span class="status-indicator active"></span>
+                System Status
+            </h3>
+            <div class="agent-list">
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Gmail Connection
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    AI Analysis Agent
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Research Agent
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Category Agent
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3>
+                <span class="status-indicator active"></span>
+                Email Statistics
+            </h3>
+            <div class="email-stats">
+                <div class="stat-item">
+                    <span class="number">{{ emails|length }}</span>
+                    <span class="label">Unread Emails</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number">98%</span>
+                    <span class="label">AI Accuracy</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Email Container -->
+    <div class="email-container" id="emailsContainer">
+        <div class="email-header">
+            <h1><i class="fas fa-inbox"></i> <span id="emailsTitle">Unread Messages</span></h1>
+            <a href="{% url 'index' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+        
+        <div id="emailsList">
+            {% if emails %}
+                <div class="result-container show">
+                    <i class="fas fa-info-circle"></i>
+                    Found {{ emails|length }} unread email{{ emails|length|pluralize }} - Click "Mark as Read" to mark them as read in Gmail
+                </div>
+                
+                {% for email in emails %}
+                    <div class="email-item" data-email-id="{{ email.id }}">
+                        <div class="email-meta">
+                            <div class="email-sender">
+                                <i class="fas fa-user"></i> {{ email.sender }}
+                            </div>
+                            <div class="email-date">
+                                <i class="fas fa-clock"></i> {{ email.date }}
+                            </div>
+                        </div>
+                        
+                        <div class="email-subject">{{ email.subject }}</div>
+                        
+                        <div class="email-preview">{{ email.body|truncatewords:30 }}</div>
+                        
+                        <div class="email-actions">
+                            <span class="email-tag">Unread</span>
+                            <button class="btn btn-primary" onclick="markAsRead('{{ email.gmail_id }}', this)">
+                                <i class="fas fa-check"></i> Mark as Read
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-emails">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>All Caught Up!</h3>
+                    <p>No unread emails found. Your inbox is clean and organized.</p>
+                    <p>Check back later for new messages.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Action Grid -->
+    <div class="actions-grid">
+        <a href="{% url 'index' %}" class="action-btn">
+            <i class="fas fa-home"></i> Dashboard Home
+        </a>
+        <a href="{% url 'priority_emails' %}" class="action-btn">
+            <i class="fas fa-flag"></i> Priority View
+        </a>
+        <a href="{% url 'category_emails' %}" class="action-btn">
+            <i class="fas fa-tags"></i> Category View
+        </a>
+        <button class="action-btn" onclick="refreshEmails()">
+            <i class="fas fa-sync-alt"></i> Refresh Emails
+        </button>
+        <button class="action-btn orchestrator-btn" onclick="refreshEmailAnalysis()">
+            <i class="fas fa-robot"></i> Smart Refresh
+        </button>
+        <button class="action-btn" onclick="analyzeEmails()">
+            <i class="fas fa-brain"></i> AI Analysis
+        </button>
+        <button class="action-btn" onclick="categorizeEmails()">
+            <i class="fas fa-tags"></i> Categorize
+        </button>
+        <button class="action-btn logout-btn" onclick="logoutGmail()">
+            <i class="fas fa-sign-out-alt"></i> Logout Gmail
+        </button>
+    </div>
+    
+    <!-- LinkedIn Upload Section -->
+    <!-- <div class="linkedin-upload-section">
+        <h3><i class="fab fa-linkedin"></i> LinkedIn Profile Upload</h3>
+        <p>Upload your LinkedIn profile PDF for personalized email analysis</p>
+        <div class="upload-container">
+            <input type="file" id="linkedinFile" accept=".pdf" style="display: none;" onchange="handleLinkedInUpload(this)">
+            <button class="action-btn upload-btn" onclick="document.getElementById('linkedinFile').click()">
+                <i class="fas fa-upload"></i> Upload LinkedIn PDF
+            </button>
+            <span id="uploadStatus"></span>
+        </div>
+        <button class="action-btn priority-btn" onclick="analyzeEmailsPersonalized()" id="personalizedAnalysisBtn" style="display: none;">
+            <i class="fas fa-user-check"></i> Personalized Analysis
+        </button>
+    </div> -->
+    
+    <!-- LinkedIn Profile Insights -->
+    <div class="linkedin-insights-section" id="linkedinInsights" style="display: none;">
+        <h3><i class="fab fa-linkedin"></i> LinkedIn Profile Insights</h3>
+        <div class="insights-grid" id="insightsGrid">
+            <!-- Insights will be populated here -->
+        </div>
+    </div>
+    
+    <!-- Results Container -->
+    <div class="result-container" id="actionResult">
+        <p id="resultMessage"></p>
+    </div>
+</div>
+
+<script>
+// LinkedIn Upload functionality
+function handleLinkedInUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+        showResult('Please select a PDF file', 'error');
+        return;
+    }
+    
+    if (file.size > 10 * 1024 * 1024) {
+        showResult('File size must be less than 10MB', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('linkedin_pdf', file);
+    
+    document.getElementById('uploadStatus').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+    
+    fetch('/api/linkedin/upload/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showResult('LinkedIn profile uploaded and analyzed successfully!', 'success');
+            document.getElementById('uploadStatus').innerHTML = '<i class="fas fa-check-circle text-success"></i> Profile uploaded';
+            document.getElementById('personalizedAnalysisBtn').style.display = 'inline-block';
+            
+            // Display LinkedIn insights immediately after upload
+            if (data.analysis) {
+                displayLinkedInInsights(data.analysis);
+            }
+        } else {
+            showResult(data.error || 'Error uploading LinkedIn profile', 'error');
+            document.getElementById('uploadStatus').innerHTML = '<i class="fas fa-times-circle text-danger"></i> Upload failed';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showResult('Error uploading LinkedIn profile', 'error');
+        document.getElementById('uploadStatus').innerHTML = '<i class="fas fa-times-circle text-danger"></i> Upload failed';
+    });
+}
+
+// Personalized email analysis
+function analyzeEmailsPersonalized() {
+    showResult('Starting personalized AI analysis...', 'info');
+    
+    fetch('/api/emails/analyze-personalized/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayEmailsByPriority(data.emails);
+            displayLinkedInInsights(data.linkedin_profile, true);
+            showResult(`Personalized analysis completed! ${data.emails.length} emails analyzed and sorted by priority.`, 'success');
+        } else {
+            showResult(data.error || 'Error in personalized analysis', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showResult('Error in personalized analysis', 'error');
+    });
+}
+
+// Display emails sorted by priority with clean UI
+function displayEmailsByPriority(emails) {
+    const emailsList = document.getElementById('emailsList');
+    const emailsTitle = document.getElementById('emailsTitle');
+    
+    if (!emailsList) return;
+    
+    // Sort emails by priority (highest first)
+    emails.sort((a, b) => b.sortWeight - a.sortWeight);
+    
+    // Update title
+    emailsTitle.textContent = 'Emails by Priority';
+    
+    // Clear existing content
+    emailsList.innerHTML = '';
+    
+    // Group emails by priority level
+    const highPriority = emails.filter(e => e.sortWeight >= 80);
+    const mediumPriority = emails.filter(e => e.sortWeight >= 50 && e.sortWeight < 80);
+    const lowPriority = emails.filter(e => e.sortWeight < 50);
+    
+    // Create priority sections
+    // Create priority sections
+    const sections = [
+        {
+            title: 'Urgent & High Priority', 
+            emails: highPriority, 
+            class: 'high-priority', 
+            icon: 'fas fa-exclamation-triangle',
+            color: '#ef4444'
+        },
+        {
+            title: 'Normal Priority', 
+            emails: mediumPriority, 
+            class: 'medium-priority', 
+            icon: 'fas fa-minus',
+            color: '#eab308'
+        },
+        {
+            title: 'Low Priority', 
+            emails: lowPriority, 
+            class: 'low-priority', 
+            icon: 'fas fa-arrow-down',
+            color: '#22c55e'
+        }
+    ];    sections.forEach(section => {
+        if (section.emails.length > 0) {
+            // Create section header
+            const sectionHeader = document.createElement('div');
+            sectionHeader.className = `priority-section-header ${section.class}`;
+            sectionHeader.innerHTML = `
+                <h3><i class="${section.icon}"></i> ${section.title} (${section.emails.length})</h3>
+            `;
+            emailsList.appendChild(sectionHeader);
+            
+            // Add emails in this section
+            section.emails.forEach(email => {
+                const emailElement = createPriorityEmailElement(email, section);
+                emailsList.appendChild(emailElement);
+            });
+        }
+    });
+    
+    if (emails.length === 0) {
+        emailsList.innerHTML = `
+            <div class="no-emails">
+                <i class="fas fa-check-circle"></i>
+                <h3>No emails to display</h3>
+                <p>All emails have been processed or none are available.</p>
+            </div>
+        `;
+    }
+}
+
+// Create a clean email element with priority indicators
+function createPriorityEmailElement(email, section) {
+    const emailDiv = document.createElement('div');
+    emailDiv.className = 'email-item priority-email';
+    emailDiv.setAttribute('data-email-id', email.id);
+    
+    emailDiv.innerHTML = `
+        <div class="priority-indicator ${section.class}">
+            <i class="${section.icon}"></i>
+        </div>
+        <div class="email-content">
+            <div class="email-header">
+                <div class="email-subject">${email.subject || 'No Subject'}</div>
+                <div class="email-meta">
+                    <div class="email-sender">
+                        <i class="fas fa-user"></i> ${email.sender || 'Unknown Sender'}
+                    </div>
+                </div>
+            </div>
+            <div class="email-preview">${(email.body || 'No content').substring(0, 150)}...</div>
+            <div class="email-actions">
+                <span class="email-tag priority-tag ${section.class}">
+                    ${section.title}
+                </span>
+                <button class="btn btn-primary" onclick="markAsRead('${email.gmail_id || email.id}', this)">
+                    <i class="fas fa-check"></i> Mark as Read
+                </button>
+            </div>
+        </div>
+    `;
+    
+    return emailDiv;
+}
+
+// Enhanced email element creation with priority indicators
+function createEmailElement(email, showPriority = false) {
+    const emailDiv = document.createElement('div');
+    emailDiv.className = 'email-item';
+    
+    const priorityClass = email.priority >= 80 ? 'high-priority' : 
+                         email.priority >= 50 ? 'medium-priority' : 'low-priority';
+    
+    const priorityIndicator = showPriority ? `
+        <div class="priority-indicator ${priorityClass}">
+            ${email.personalization_applied ? '<i class="fas fa-user-check" title="Personalized"></i>' : ''}
+        </div>
+    ` : '';
+    
+    emailDiv.innerHTML = `
+        ${priorityIndicator}
+        <div class="email-content">
+            <div class="email-header">
+                <h4>${email.subject || 'No Subject'}</h4>
+                <span class="email-meta">From: ${email.sender || 'Unknown'}</span>
+                ${email.category ? `<span class="category-tag">${email.category}</span>` : ''}
+            </div>
+            <div class="email-body">
+                ${(email.body || 'No content').substring(0, 200)}...
+            </div>
+            ${email.priority_reason ? `<div class="priority-reason">${email.priority_reason}</div>` : ''}
+        </div>
+    `;
+    
+    return emailDiv;
+}
+
+// Display LinkedIn Profile Insights
+function displayLinkedInInsights(profileData, isFromPersonalizedAnalysis = false) {
+    const insightsSection = document.getElementById('linkedinInsights');
+    const insightsGrid = document.getElementById('insightsGrid');
+    
+    if (!profileData || !insightsSection || !insightsGrid) {
+        return;
+    }
+    
+    // Update section title based on context
+    const sectionTitle = insightsSection.querySelector('h3');
+    if (sectionTitle) {
+        if (isFromPersonalizedAnalysis) {
+            sectionTitle.innerHTML = '<i class="fab fa-linkedin"></i> LinkedIn Profile Insights (Applied to Email Analysis)';
+        } else {
+            sectionTitle.innerHTML = '<i class="fab fa-linkedin"></i> LinkedIn Profile Analysis Summary';
+        }
+    }
+    
+    // Clear existing content
+    insightsGrid.innerHTML = '';
+    
+    // Extract key information from the profile analysis
+    const analysis = profileData.profile_analysis || {};
+    const personalizationRules = profileData.personalization_rules || {};
+    
+    // Create insight cards
+    const insights = [
+        {
+            title: 'Professional Role',
+            icon: 'fas fa-briefcase',
+            content: analysis.current_role || 'Not specified',
+            color: '#0077b5'
+        },
+        {
+            title: 'Industry',
+            icon: 'fas fa-industry',
+            content: analysis.industry || 'Not specified',
+            color: '#2563eb'
+        },
+        {
+            title: 'Seniority Level',
+            icon: 'fas fa-user-tie',
+            content: analysis.seniority_level || 'Not specified',
+            color: '#7c3aed'
+        },
+        {
+            title: 'Key Skills',
+            icon: 'fas fa-cogs',
+            content: Array.isArray(analysis.key_skills) ? 
+                analysis.key_skills.slice(0, 3).join(', ') : 
+                (analysis.key_skills || 'Not specified'),
+            color: '#059669'
+        },
+        {
+            title: 'Priority Keywords',
+            icon: 'fas fa-key',
+            content: Array.isArray(analysis.priority_keywords) ? 
+                analysis.priority_keywords.slice(0, 3).join(', ') : 
+                (analysis.priority_keywords || 'Not specified'),
+            color: '#dc2626'
+        },
+        {
+            title: 'Communication Style',
+            icon: 'fas fa-comments',
+            content: analysis.networking_style || 'Not specified',
+            color: '#ea580c'
+        },
+        {
+            title: 'Companies',
+            icon: 'fas fa-building',
+            content: Array.isArray(analysis.companies) ? 
+                analysis.companies.slice(0, 2).join(', ') : 
+                (analysis.companies || 'Not specified'),
+            color: '#1f2937'
+        },
+        {
+            title: 'Business Focus',
+            icon: 'fas fa-target',
+            content: analysis.business_focus || 'Not specified',
+            color: '#7c2d12'
+        }
+    ];
+    
+    // Create HTML for each insight
+    insights.forEach(insight => {
+        const insightCard = document.createElement('div');
+        insightCard.className = 'insight-card';
+        insightCard.innerHTML = `
+            <div class="insight-header" style="border-left: 4px solid ${insight.color}">
+                <i class="${insight.icon}" style="color: ${insight.color}"></i>
+                <h4>${insight.title}</h4>
+            </div>
+            <div class="insight-content">
+                <p>${insight.content}</p>
+            </div>
+        `;
+        insightsGrid.appendChild(insightCard);
+    });
+    
+    // Add personalization summary
+    if (personalizationRules.priority_adjustments) {
+        const summaryCard = document.createElement('div');
+        summaryCard.className = 'insight-card summary-card';
+        summaryCard.innerHTML = `
+            <div class="insight-header" style="border-left: 4px solid #8b5cf6">
+                <i class="fas fa-magic" style="color: #8b5cf6"></i>
+                <h4>Personalization Applied</h4>
+            </div>
+            <div class="insight-content">
+                <p><strong>Priority Keywords:</strong> ${personalizationRules.priority_adjustments.keywords?.length || 0} keywords identified</p>
+                <p><strong>Stakeholder Boost:</strong> ${personalizationRules.priority_adjustments.stakeholder_boost?.length || 0} important contacts</p>
+                <p><strong>Response Style:</strong> ${analysis.response_patterns?.preferred_length || 'Standard'}</p>
+            </div>
+        `;
+        insightsGrid.appendChild(summaryCard);
+    }
+    
+    // Show the insights section
+    insightsSection.style.display = 'block';
+    
+    // Smooth scroll to insights
+    insightsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Gmail Logout functionality
+function logoutGmail() {
+    if (!confirm('Are you sure you want to logout from Gmail? You will need to re-authenticate to access emails again.')) {
+        return;
+    }
+    
+    showResult('Logging out from Gmail...', 'info');
+    
+    fetch('/api/gmail/logout/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showResult('Successfully logged out from Gmail. You can now login with a different account.', 'success');
+            
+            // Clear any cached email data
+            const emailsList = document.getElementById('emailsList');
+            if (emailsList) {
+                emailsList.innerHTML = `
+                    <div class="no-emails">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <h3>Logged Out</h3>
+                        <p>You have been logged out from Gmail. Please refresh the page and re-authenticate to access emails.</p>
+                        <a href="{% url 'index' %}" class="btn btn-primary">
+                            <i class="fas fa-home"></i> Go to Home
+                        </a>
+                    </div>
+                `;
+            }
+            
+            // Optionally redirect to home page after a delay
+            setTimeout(() => {
+                window.location.href = "{% url 'index' %}";
+            }, 3000);
+            
+        } else {
+            showResult(data.error || 'Error logging out from Gmail', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showResult('Error logging out from Gmail', 'error');
+    });
+}
+
+// Helper function to get CSRF token
+function getCSRFToken() {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        const [name, value] = cookie.trim().split('=');
+        if (name === 'csrftoken') {
+            return value;
+        }
+    }
+    return '';
+}
+
+async function markAsRead(messageId, button) {
+    const emailItem = button.closest('.email-item');
+    const originalText = button.innerHTML;
+    
+    // Show loading state
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Marking...';
+    emailItem.style.opacity = '0.7';
+    
+    try {
+        const response = await fetch('/mark-read/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({
+                message_id: messageId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Success animation
+            emailItem.style.transform = 'translateX(100%)';
+            emailItem.style.opacity = '0';
+            
+            setTimeout(() => {
+                emailItem.remove();
+                
+                // Update the email count in the header
+                const emailsTitle = document.getElementById('emailsTitle');
+                const remainingEmails = document.querySelectorAll('.email-item');
+                
+                if (remainingEmails.length === 0) {
+                    // Show "all caught up" message
+                    const emailsList = document.getElementById('emailsList');
+                    emailsList.innerHTML = `
+                        <div class="no-emails">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>All Caught Up!</h3>
+                            <p>No unread emails found. Your inbox is clean and organized.</p>
+                            <p>Check back later for new messages.</p>
+                        </div>
+                    `;
+                    if (emailsTitle) {
+                        emailsTitle.textContent = 'All Caught Up!';
+                    }
+                } else {
+                    // Update the count
+                    if (emailsTitle) {
+                        emailsTitle.textContent = `${remainingEmails.length} Unread Messages`;
+                    }
+                }
+            }, 300);
+            
+            showResult('Email marked as read successfully!', 'success');
+        } else {
+            throw new Error(data.error || 'Unknown error');
+        }
+    } catch (error) {
+        console.error('Error marking email as read:', error);
+        showResult('Error marking email as read: ' + error.message, 'error');
+        
+        // Reset button state
+        button.disabled = false;
+        button.innerHTML = originalText;
+        emailItem.style.opacity = '1';
+    }
+}
+
+function refreshEmails() {
+    showResult('Refreshing emails...', 'info');
+    setTimeout(() => location.reload(), 500);
+}
+
+function analyzeEmails() {
+    showResult('Starting AI analysis and priority sorting...', 'info');
+    
+    // Get all visible emails
+    const emailItems = document.querySelectorAll('.email-item');
+    if (emailItems.length === 0) {
+        showResult('No emails to analyze', 'error');
+        return;
+    }
+    
+    // Collect all email data
+    const emails = Array.from(emailItems).map(emailItem => ({
+        id: emailItem.dataset.emailId,
+        subject: emailItem.querySelector('.email-subject').textContent,
+        sender: emailItem.querySelector('.email-sender').textContent.replace(/.*\s/, ''),
+        body: emailItem.querySelector('.email-preview').textContent
+    }));
+    
+    let processedCount = 0;
+    const emailsWithPriority = [];
+    
+    // Process each email for priority analysis
+    emails.forEach((email, index) => {
+        fetch('/api/agents/analyze/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({email_data: email})
+        })
+        .then(response => response.json())
+        .then(data => {
+            processedCount++;
+            
+            if (data.status === 'success') {
+                const priority = data.priority || {};
+                const sortWeight = priority.sort_weight || 50;
+                const priorityLevel = priority.priority_level || 'medium';
+                
+                emailsWithPriority.push({
+                    ...email,
+                    priority: priorityLevel,
+                    sortWeight: sortWeight,
+                    reasoning: priority.reasoning || '',
+                    fullData: data
+                });
+            } else {
+                // Add with default priority if analysis fails
+                emailsWithPriority.push({
+                    ...email,
+                    priority: 'medium',
+                    sortWeight: 50,
+                    reasoning: 'Analysis failed - default priority assigned'
+                });
+            }
+            
+            // Update progress
+            showResult(`Analyzing... ${processedCount}/${emails.length} emails processed`, 'info');
+            
+            // When all emails are processed, sort and display them
+            if (processedCount === emails.length) {
+                displayEmailsByPriority(emailsWithPriority);
+                showResult(`Analysis complete! ${emails.length} emails analyzed and sorted by priority.`, 'success');
+            }
+        })
+        .catch(error => {
+            processedCount++;
+            console.error('Analysis failed for email:', error);
+            
+            // Add with default priority if request fails
+            emailsWithPriority.push({
+                ...email,
+                priority: 'medium',
+                sortWeight: 50,
+                reasoning: 'Network error - default priority assigned'
+            });
+            
+            // Update progress and check if done
+            if (processedCount === emails.length) {
+                displayEmailsByPriority(emailsWithPriority);
+                showResult(`Analysis completed with some errors. ${emails.length} emails processed.`, 'warning');
+            }
+        });
+    });
+}
+
+function addPriorityIndicator(emailElement, priorityLevel, priorityData) {
+    // Remove existing priority indicators
+    const existingIndicator = emailElement.querySelector('.priority-indicator');
+    if (existingIndicator) {
+        existingIndicator.remove();
+    }
+    
+    // Create priority indicator
+    const priorityIndicator = document.createElement('div');
+    priorityIndicator.className = `priority-indicator priority-${priorityLevel}`;
+    
+    const priorityIcon = {
+        'critical': 'fas fa-exclamation-triangle',
+        'high': 'fas fa-arrow-up',
+        'medium': 'fas fa-minus',
+        'low': 'fas fa-arrow-down'
+    };
+    
+    const priorityColors = {
+        'critical': '#ef4444',
+        'high': '#f97316', 
+        'medium': '#eab308',
+        'low': '#22c55e'
+    };
+    
+    const priorityLabels = {
+        'critical': 'URGENT',
+        'high': 'HIGH PRIORITY',
+        'medium': 'NORMAL',
+        'low': 'LOW PRIORITY'
+    };
+    
+    // Convert numeric score to descriptive text
+    const getScoreDescription = (score) => {
+        if (score >= 9) return 'Extremely Important';
+        if (score >= 7) return 'Very Important';
+        if (score >= 5) return 'Moderately Important';
+        if (score >= 3) return 'Somewhat Important';
+        return 'Less Important';
+    };
+    
+    priorityIndicator.innerHTML = `
+        <i class="${priorityIcon[priorityLevel]}" style="color: ${priorityColors[priorityLevel]}"></i>
+        <span class="priority-text">${priorityLabels[priorityLevel]}</span>
+        <div class="priority-tooltip">
+            Importance: ${getScoreDescription(priorityData.priority_score || 0)}<br>
+            Response: ${priorityData.recommended_response_time || 'When convenient'}<br>
+            ${priorityData.urgency_indicators ? 'Indicators: ' + priorityData.urgency_indicators.slice(0,2).join(', ') : ''}
+        </div>
+    `;
+    
+    // Add to email header
+    const emailHeader = emailElement.querySelector('.email-header') || emailElement.querySelector('.email-subject').parentNode;
+    emailHeader.appendChild(priorityIndicator);
+}
+
+function sortEmailsByPriority(emailsWithPriority) {
+    // Sort by sort_weight (higher = more urgent)
+    emailsWithPriority.sort((a, b) => b.sortWeight - a.sortWeight);
+    
+    const emailList = document.querySelector('.email-list');
+    if (!emailList) return;
+    
+    // Reorder DOM elements
+    emailsWithPriority.forEach(email => {
+        emailList.appendChild(email.element);
+    });
+    
+    // Add visual feedback
+    emailsWithPriority.forEach((email, index) => {
+        setTimeout(() => {
+            email.element.style.transform = 'translateX(-10px)';
+            setTimeout(() => {
+                email.element.style.transform = 'translateX(0)';
+            }, 200);
+        }, index * 50);
+    });
+}
+
+function categorizeEmails() {
+    showResult('Starting AI-powered dynamic categorization...', 'info');
+    
+    // Get all visible emails
+    const emailItems = document.querySelectorAll('.email-item');
+    if (emailItems.length === 0) {
+        showResult('No emails to categorize', 'error');
+        return;
+    }
+    
+    // Collect all email data
+    const emails = Array.from(emailItems).map(emailItem => ({
+        id: emailItem.dataset.emailId,
+        subject: emailItem.querySelector('.email-subject').textContent,
+        sender: emailItem.querySelector('.email-sender').textContent.replace(/.*\s/, ''),
+        body: emailItem.querySelector('.email-preview').textContent
+    }));
+    
+    let processedCount = 0;
+    const categorizedEmails = {};
+    
+    // Process each email for categorization
+    emails.forEach((email, index) => {
+        fetch('/api/agents/categorize/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({email_data: email})
+        })
+        .then(response => response.json())
+        .then(data => {
+            processedCount++;
+            
+            if (data.status === 'success') {
+                const category = data.category || 'General';
+                
+                // Group emails by category
+                if (!categorizedEmails[category]) {
+                    categorizedEmails[category] = [];
+                }
+                categorizedEmails[category].push({
+                    ...email,
+                    category: category,
+                    confidence: data.confidence || 0.5,
+                    fullData: data
+                });
+            } else {
+                // Add with default category if analysis fails
+                if (!categorizedEmails['General']) {
+                    categorizedEmails['General'] = [];
+                }
+                categorizedEmails['General'].push({
+                    ...email,
+                    category: 'General',
+                    confidence: 0.5,
+                    reasoning: 'Categorization failed - assigned to General'
+                });
+            }
+            
+            // Update progress
+            showResult(`Categorizing... ${processedCount}/${emails.length} emails processed`, 'info');
+            
+            // When all emails are processed, display categorized emails
+            if (processedCount === emails.length) {
+                displayEmailsByCategory(categorizedEmails);
+                const categoryCount = Object.keys(categorizedEmails).length;
+                showResult(`Categorization complete! ${emails.length} emails sorted into ${categoryCount} categories.`, 'success');
+            }
+        })
+        .catch(error => {
+            processedCount++;
+            console.error('Categorization failed for email:', error);
+            
+            // Add with default category if request fails
+            if (!categorizedEmails['General']) {
+                categorizedEmails['General'] = [];
+            }
+            categorizedEmails['General'].push({
+                ...email,
+                category: 'General',
+                confidence: 0.5,
+                reasoning: 'Network error - assigned to General'
+            });
+            
+            // Update progress and check if done
+            if (processedCount === emails.length) {
+                displayEmailsByCategory(categorizedEmails);
+                const successCount = Object.values(categorizedEmails).reduce((sum, cat) => sum + cat.length, 0);
+                showResult(`Categorization completed with some errors. ${successCount}/${emails.length} emails successfully categorized.`, 'warning');
+            }
+        });
+    });
+}
+
+// Display emails organized by category
+function displayEmailsByCategory(categorizedEmails) {
+    const emailsList = document.getElementById('emailsList');
+    const emailsTitle = document.getElementById('emailsTitle');
+    
+    if (!emailsList) return;
+    
+    // Update title
+    emailsTitle.textContent = 'Emails by Category';
+    
+    // Clear existing content
+    emailsList.innerHTML = '';
+    
+    // Sort categories alphabetically
+    const sortedCategories = Object.entries(categorizedEmails)
+        .sort(([a], [b]) => a.localeCompare(b));
+    
+    sortedCategories.forEach(([category, emails]) => {
+        if (emails.length > 0) {
+            // Create category header
+            const categoryHeader = document.createElement('div');
+            categoryHeader.className = 'category-section-header';
+            categoryHeader.innerHTML = `
+                <h3><i class="fas fa-folder"></i> ${category} (${emails.length})</h3>
+            `;
+            emailsList.appendChild(categoryHeader);
+            
+            // Add emails in this category
+            emails.forEach(email => {
+                const emailElement = createCategoryEmailElement(email, category);
+                emailsList.appendChild(emailElement);
+            });
+        }
+    });
+    
+    if (Object.keys(categorizedEmails).length === 0) {
+        emailsList.innerHTML = `
+            <div class="no-emails">
+                <i class="fas fa-folder-open"></i>
+                <h3>No categories found</h3>
+                <p>No emails were successfully categorized.</p>
+            </div>
+        `;
+    }
+}
+
+// Create email element for category display
+function createCategoryEmailElement(email, category) {
+    const emailDiv = document.createElement('div');
+    emailDiv.className = 'email-item category-email';
+    emailDiv.setAttribute('data-email-id', email.id);
+    
+    emailDiv.innerHTML = `
+        <div class="category-indicator">
+            <span class="category-name">${category}</span>
+            <i class="fas fa-tag"></i>
+        </div>
+        <div class="email-content">
+            <div class="email-header">
+                <div class="email-subject">${email.subject || 'No Subject'}</div>
+                <div class="email-meta">
+                    <div class="email-sender">
+                        <i class="fas fa-user"></i> ${email.sender || 'Unknown Sender'}
+                    </div>
+                </div>
+            </div>
+            <div class="email-preview">${(email.body || 'No content').substring(0, 150)}...</div>
+            ${email.reasoning ? `<div class="category-reason">
+                <strong>Category Reason:</strong> ${email.reasoning}
+            </div>` : ''}
+            <div class="email-actions">
+                <span class="email-tag category-tag">
+                    ${category}
+                </span>
+                <button class="btn btn-primary" onclick="markAsRead('${email.gmail_id || email.id}', this)">
+                    <i class="fas fa-check"></i> Mark as Read
+                </button>
+            </div>
+        </div>
+    `;
+    
+    return emailDiv;
+}
+
+function addCategoryIndicator(emailElement, category, allCategories, categoryData) {
+    // Remove existing category indicators
+    const existingIndicator = emailElement.querySelector('.category-indicator');
+    if (existingIndicator) {
+        existingIndicator.remove();
+    }
+    
+    // Create category indicator
+    const categoryIndicator = document.createElement('div');
+    categoryIndicator.className = 'category-indicator';
+    
+    // Generate category color based on category name
+    const categoryColors = {
+        'Project Management': '#3b82f6',
+        'Client Communication': '#10b981', 
+        'Meeting Coordination': '#8b5cf6',
+        'Financial Operations': '#f59e0b',
+        'Technical Support': '#ef4444',
+        'HR & Personnel': '#06b6d4',
+        'Marketing & Promotion': '#ec4899',
+        'Legal & Compliance': '#6b7280',
+        'Vendor Management': '#84cc16',
+        'Internal Communication': '#64748b'
+    };
+    
+    const categoryColor = categoryColors[category] || '#6b7280';
+    
+    categoryIndicator.innerHTML = `
+        <div class="category-badge" style="background-color: ${categoryColor}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; margin: 2px 0;">
+            ${category}
+        </div>
+        <div class="category-details" style="font-size: 0.7rem; color: #666; margin-top: 2px;">
+            <div>Domain: ${allCategories.business_domain || 'General'}</div>
+            <div>Action: ${allCategories.action || 'FYI'}</div>
+            <div>Urgency: ${allCategories.urgency || 'Normal'}</div>
+            ${categoryData.confidence ? `<div>Confidence: ${Math.round(categoryData.confidence * 100)}%</div>` : ''}
+        </div>
+    `;
+    
+    // Add to email header
+    const emailHeader = emailElement.querySelector('.email-header') || emailElement.querySelector('.email-subject').parentNode;
+    emailHeader.appendChild(categoryIndicator);
+}
+
+function organizeEmailsByCategory(categorizedEmails) {
+    const emailList = document.querySelector('.email-list');
+    if (!emailList) return;
+    
+    // Clear the email list
+    emailList.innerHTML = '';
+    
+    // Sort categories by email count (largest first)
+    const sortedCategories = Object.entries(categorizedEmails)
+        .sort(([,a], [,b]) => b.length - a.length);
+    
+    // Add category headers and emails
+    sortedCategories.forEach(([category, emails], categoryIndex) => {
+        // Create category header
+        const categoryHeader = document.createElement('div');
+        categoryHeader.className = 'category-header';
+        categoryHeader.style.cssText = `
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            margin: 10px 0 5px 0;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        `;
+        categoryHeader.innerHTML = `
+            <i class="fas fa-folder"></i> ${category} (${emails.length} emails)
+        `;
+        
+        emailList.appendChild(categoryHeader);
+        
+        // Add emails in this category
+        emails.forEach((email, emailIndex) => {
+            emailList.appendChild(email.element);
+            
+            // Add visual feedback with staggered animation
+            setTimeout(() => {
+                email.element.style.transform = 'translateX(-10px)';
+                setTimeout(() => {
+                    email.element.style.transform = 'translateX(0)';
+                }, 200);
+            }, (categoryIndex * 100) + (emailIndex * 30));
+        });
+    });
+}
+
+function showResult(message, type = 'success') {
+    const resultContainer = document.getElementById('actionResult');
+    const resultMessage = document.getElementById('resultMessage');
+    
+    resultContainer.className = `result-container show ${type === 'error' ? 'error' : ''}`;
+    resultMessage.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i> ${message}`;
+    
+    setTimeout(() => {
+        resultContainer.classList.remove('show');
+    }, 5000);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Add smooth animations to email items
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate email items
+    const emailItems = document.querySelectorAll('.email-item');
+    emailItems.forEach((item, index) => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(30px)';
+        setTimeout(() => {
+            item.style.transition = 'all 0.6s ease';
+            item.style.opacity = '1';
+            item.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+    
+    // Auto-trigger initial email analysis when page loads
+    setTimeout(() => {
+        console.log('🤖 Triggering automatic email analysis...');
+        triggerInitialAnalysis();
+    }, 1000); // Wait 1 second for page to fully load
+    
+    // Set up periodic check for new emails (every 30 seconds)
+    setInterval(() => {
+        checkForNewEmails();
+    }, 30000);
+});
+
+// Orchestrator functions
+async function triggerInitialAnalysis() {
+    try {
+        showResult('🤖 AI agents are analyzing your emails...', 'info');
+        
+        const response = await fetch('/api/orchestrator/initial-analysis/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            console.log('✅ Initial analysis complete:', data);
+            
+            // Update UI with priority-sorted emails
+            if (data.priority_emails) {
+                updatePriorityEmailsDisplay(data.priority_emails);
+            }
+            
+            // Update UI with categorized emails
+            if (data.categorized_emails) {
+                updateCategorizedEmailsDisplay(data.categorized_emails);
+            }
+            
+            showResult(`✅ Analysis complete! Processed ${data.processed_count} emails`, 'success');
+        } else {
+            console.error('❌ Initial analysis failed:', data.message);
+            showResult('⚠️ Email analysis completed with some issues', 'warning');
+        }
+    } catch (error) {
+        console.error('❌ Error in initial analysis:', error);
+        showResult('❌ Error during automatic analysis', 'error');
+    }
+}
+
+async function checkForNewEmails() {
+    try {
+        const response = await fetch('/api/orchestrator/auto-process/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.status === 'success' && data.processed_count > 0) {
+            console.log(`🔔 Processed ${data.processed_count} new emails`);
+            
+            // Update displays with new data
+            if (data.results && data.results.priority_emails) {
+                updatePriorityEmailsDisplay(data.results.priority_emails);
+            }
+            
+            if (data.results && data.results.categorized_emails) {
+                updateCategorizedEmailsDisplay(data.results.categorized_emails);
+            }
+            
+            // Show notification for new emails
+            showResult(`🔔 ${data.processed_count} new emails processed`, 'info');
+            
+            // Handle category updates
+            if (data.new_categories && data.new_categories.length > 0) {
+                console.log('📁 New categories created:', data.new_categories);
+                showResult(`📁 Created ${data.new_categories.length} new categories`, 'success');
+            }
+        }
+    } catch (error) {
+        console.error('❌ Error checking for new emails:', error);
+    }
+}
+
+function updatePriorityEmailsDisplay(priorityEmails) {
+    // Update the main email list with priority information
+    const emailList = document.querySelector('.email-list');
+    if (!emailList) return;
+    
+    // Create priority sections
+    const priorities = ['critical', 'high', 'medium', 'low'];
+    const priorityColors = {
+        critical: '#dc2626',
+        high: '#ea580c',
+        medium: '#0891b2',
+        low: '#059669'
+    };
+    
+    let priorityHTML = '';
+    
+    priorities.forEach(priority => {
+        const emails = priorityEmails[priority] || [];
+        if (emails.length > 0) {
+            priorityHTML += `
+                <div class="priority-section">
+                    <h3 class="priority-header" style="color: ${priorityColors[priority]}">
+                        <i class="fas fa-flag"></i> ${priority.toUpperCase()} Priority (${emails.length})
+                    </h3>
+                    <div class="priority-emails">
+            `;
+            
+            emails.forEach(emailData => {
+                const email = emailData.email;
+                const analysis = emailData.analysis || {};
+                const priority_info = analysis.priority || {};
+                
+                priorityHTML += `
+                    <div class="email-item priority-${priority}" data-priority="${priority}">
+                        <div class="email-header">
+                            <div class="email-meta">
+                                <span class="sender">${email.sender || 'Unknown'}</span>
+                                <span class="priority-badge" style="background-color: ${priorityColors[priority]}">
+                                    ${priority.toUpperCase()}
+                                </span>
+                                <span class="priority-score">Score: ${priority_info.priority_score || 0}</span>
+                            </div>
+                            <span class="email-date">${email.received_at || 'Unknown'}</span>
+                        </div>
+                        <h4 class="email-subject">${email.subject || 'No Subject'}</h4>
+                        <p class="email-preview">${(email.content || '').substring(0, 150)}...</p>
+                        
+                        ${analysis.summary ? `
+                            <div class="ai-summary">
+                                <strong>AI Summary:</strong> ${analysis.summary}
+                            </div>
+                        ` : ''}
+                        
+                        ${priority_info.reasoning ? `
+                            <div class="priority-reasoning">
+                                <strong>Priority Reasoning:</strong> ${priority_info.reasoning}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            
+            priorityHTML += `
+                    </div>
+                </div>
+            `;
+        }
+    });
+    
+    if (priorityHTML) {
+        emailList.innerHTML = priorityHTML;
+    }
+}
+
+function updateCategorizedEmailsDisplay(categorizedEmails) {
+    // This function could update a separate categorized view
+    // For now, we'll just log the categories
+    console.log('📂 Categorized emails:', categorizedEmails);
+    
+    // Update category statistics
+    const categoryCount = Object.keys(categorizedEmails).length;
+    const categoryStatsElement = document.querySelector('.category-stats');
+    if (categoryStatsElement) {
+        categoryStatsElement.innerHTML = `
+            <div class="stat-item">
+                <span class="number">${categoryCount}</span>
+                <span class="label">Categories</span>
+            </div>
+        `;
+    }
+}
+
+// Manual refresh function for the refresh button
+async function refreshEmailAnalysis() {
+    try {
+        showResult('🔄 Refreshing email analysis...', 'info');
+        
+        const response = await fetch('/api/orchestrator/refresh/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            if (data.processed_count > 0) {
+                showResult(`✅ Refreshed! Processed ${data.processed_count} new emails`, 'success');
+                
+                // Update displays
+                if (data.results && data.results.priority_emails) {
+                    updatePriorityEmailsDisplay(data.results.priority_emails);
+                }
+                
+                if (data.results && data.results.categorized_emails) {
+                    updateCategorizedEmailsDisplay(data.results.categorized_emails);
+                }
+            } else {
+                showResult('✅ No new emails to process', 'info');
+            }
+        } else {
+            showResult(data.message || 'Error refreshing emails', 'error');
+        }
+    } catch (error) {
+        console.error('❌ Error refreshing:', error);
+        showResult('❌ Error refreshing email analysis', 'error');
+    }
+}
+</script>
+
+<style>
+/* LinkedIn Insights Section */
+.linkedin-insights-section {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 1px solid #cbd5e0;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.linkedin-insights-section h3 {
+    color: #0077b5;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.insight-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.insight-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.insight-header {
+    padding: 12px 15px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.insight-header h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: #1f2937;
+    font-weight: 600;
+}
+
+.insight-header i {
+    font-size: 1.1rem;
+}
+
+.insight-content {
+    padding: 15px;
+}
+
+.insight-content p {
+    margin: 0;
+    color: #4b5563;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+
+.summary-card {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    color: white;
+}
+
+.summary-card .insight-header {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.summary-card .insight-header h4 {
+    color: white;
+}
+
+.summary-card .insight-content p {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.summary-card .insight-content strong {
+    color: white;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .insights-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .linkedin-insights-section {
+        padding: 15px;
+        margin: 15px 0;
+    }
+    
+    .linkedin-insights-section h3 {
+        font-size: 1.3rem;
+    }
+}
+
+/* Animation for when insights appear */
+.insight-card {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.insight-card:nth-child(1) { animation-delay: 0.1s; }
+.insight-card:nth-child(2) { animation-delay: 0.2s; }
+.insight-card:nth-child(3) { animation-delay: 0.3s; }
+.insight-card:nth-child(4) { animation-delay: 0.4s; }
+.insight-card:nth-child(5) { animation-delay: 0.5s; }
+.insight-card:nth-child(6) { animation-delay: 0.6s; }
+.insight-card:nth-child(7) { animation-delay: 0.7s; }
+.insight-card:nth-child(8) { animation-delay: 0.8s; }
+.insight-card:nth-child(9) { animation-delay: 0.9s; }
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Logout Button Styling */
+.logout-btn {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    border-color: #dc2626 !important;
+}
+
+.logout-btn:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.logout-btn i {
+    margin-right: 8px;
+}
+
+/* Sortify Brand Colors */
+:root {
+    --sortify-primary: #6366f1;
+    --sortify-secondary: #8b5cf6;
+    --sortify-accent: #06b6d4;
+    --sortify-success: #10b981;
+    --sortify-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+}
+
+.dashboard-header h1 {
+    background: var(--sortify-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.nav-brand h2 {
+    background: var(--sortify-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.action-btn:not(.logout-btn) {
+    background: var(--sortify-gradient) !important;
+    border: none !important;
+    transition: all 0.3s ease;
+}
+
+.action-btn:not(.logout-btn):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+}
+
+.linkedin-insights-section h3 {
+    color: var(--sortify-primary) !important;
+}
+
+/* Priority Email Styles */
+.priority-section {
+    margin-bottom: 30px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.priority-header {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    padding: 15px 20px;
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    border-bottom: 2px solid currentColor;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.priority-emails {
+    background: white;
+}
+
+.email-item.priority-critical {
+    border-left: 4px solid #dc2626;
+    background: linear-gradient(90deg, rgba(220, 38, 38, 0.05) 0%, transparent 100%);
+}
+
+.email-item.priority-high {
+    border-left: 4px solid #ea580c;
+    background: linear-gradient(90deg, rgba(234, 88, 12, 0.05) 0%, transparent 100%);
+}
+
+.email-item.priority-medium {
+    border-left: 4px solid #0891b2;
+    background: linear-gradient(90deg, rgba(8, 145, 178, 0.05) 0%, transparent 100%);
+}
+
+.email-item.priority-low {
+    border-left: 4px solid #059669;
+    background: linear-gradient(90deg, rgba(5, 150, 105, 0.05) 0%, transparent 100%);
+}
+
+.priority-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.priority-score {
+    display: inline-block;
+    padding: 4px 8px;
+    background: #e5e7eb;
+    color: #374151;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.ai-summary {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+    color: #1e40af;
+}
+
+.priority-reasoning {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+    color: #166534;
+}
+
+/* Animation for new emails */
+@keyframes newEmailPulse {
+    0% { background-color: rgba(59, 130, 246, 0.1); }
+    50% { background-color: rgba(59, 130, 246, 0.2); }
+    100% { background-color: transparent; }
+}
+
+.email-item.new-email {
+    animation: newEmailPulse 2s ease-in-out;
+}
+</style>
+
+{% endblock %}

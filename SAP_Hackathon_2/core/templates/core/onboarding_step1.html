@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 1: LinkedIn Profile - Sortify</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/base44-main.css' %}">
+    <style>
+        .onboarding-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .step-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .step-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover .upload-icon {
+            color: #667eea;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-button {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 10px;
+        }
+        
+        .skip-button {
+            background: transparent;
+            color: #666;
+            padding: 12px 30px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px;
+        }
+        
+        .next-button {
+            background: #28a745;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 10px;
+            display: none;
+        }
+        
+        .file-preview {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .analysis-result {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="onboarding-container">
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: 33%;"></div>
+        </div>
+        
+        <div class="step-header">
+            <div class="step-number">1</div>
+            <h1>Upload LinkedIn Profile (Optional)</h1>
+            <p>Help our AI understand your professional context by uploading your LinkedIn profile PDF. This step is optional but recommended for better email prioritization.</p>
+        </div>
+        
+        <form id="linkedinForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="upload-area" onclick="document.getElementById('linkedin_pdf').click();">
+                <div class="upload-icon">📄</div>
+                <h3>Upload LinkedIn PDF</h3>
+                <p>Click here or drag and drop your LinkedIn profile PDF</p>
+                <input type="file" id="linkedin_pdf" name="linkedin_pdf" class="file-input" accept=".pdf">
+            </div>
+            
+            <div class="file-preview" id="filePreview">
+                <h4>File selected:</h4>
+                <p id="fileName"></p>
+                <button type="button" class="upload-button" onclick="uploadLinkedIn()">
+                    Analyze Profile
+                </button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing your LinkedIn profile...</p>
+            </div>
+            
+            <div class="analysis-result" id="analysisResult">
+                <h4>✅ Profile analyzed successfully!</h4>
+                <p>Your LinkedIn profile has been processed and will help personalize your email experience.</p>
+            </div>
+        </form>
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <button class="skip-button" onclick="skipStep()">Skip this step</button>
+            <button class="next-button" id="nextButton" onclick="nextStep()">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        // File upload handling
+        document.getElementById('linkedin_pdf').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('filePreview').style.display = 'block';
+            }
+        });
+        
+        // Drag and drop handling
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'application/pdf') {
+                document.getElementById('linkedin_pdf').files = files;
+                document.getElementById('fileName').textContent = files[0].name;
+                document.getElementById('filePreview').style.display = 'block';
+            }
+        });
+        
+        function uploadLinkedIn() {
+            const formData = new FormData();
+            const fileInput = document.getElementById('linkedin_pdf');
+            
+            if (!fileInput.files[0]) {
+                alert('Please select a file first');
+                return;
+            }
+            
+            formData.append('linkedin_pdf', fileInput.files[0]);
+            formData.append('action', 'upload');
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('filePreview').style.display = 'none';
+            
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.success) {
+                    document.getElementById('analysisResult').style.display = 'block';
+                    document.getElementById('nextButton').style.display = 'inline-block';
+                } else {
+                    alert('Error: ' + data.error);
+                    document.getElementById('filePreview').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('filePreview').style.display = 'block';
+                alert('Upload failed: ' + error);
+            });
+        }
+        
+        function skipStep() {
+            window.location.href = "{% url 'onboarding_step_2' %}";
+        }
+        
+        function nextStep() {
+            window.location.href = "{% url 'onboarding_step_2' %}";
+        }
+    </script>
+</body>
+</html>

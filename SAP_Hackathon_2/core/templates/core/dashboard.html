@@ -1,0 +1,854 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Agent Dashboard - Sortify{% endblock %}
+
+{% block content %}
+<style>
+/* Progress Section Styling */
+.progress-section {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e5e7eb;
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f3f4f6;
+}
+
+.progress-header h3 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.progress-status {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.progress-status.status-processing {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    animation: pulse 2s infinite;
+}
+
+.progress-status.status-idle {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.progress-status.status-completed {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    animation: none;
+}
+
+.progress-status.status-error {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+.progress-details {
+    margin-bottom: 25px;
+}
+
+.progress-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.progress-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border-left: 4px solid #3b82f6;
+}
+
+.progress-label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+.progress-value {
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.progress-bar-container {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 24px;
+    background: #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #1d4ed8, #6366f1);
+    border-radius: 12px;
+    transition: width 0.5s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.recent-activity-section {
+    border-top: 2px solid #f3f4f6;
+    padding-top: 20px;
+}
+
+.recent-activity-section h4 {
+    margin: 0 0 15px 0;
+    color: #374151;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.activity-log {
+    max-height: 200px;
+    overflow-y: auto;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 0.9rem;
+    color: #4b5563;
+    line-height: 1.4;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-dot {
+    color: #3b82f6;
+    font-size: 0.4rem;
+    flex-shrink: 0;
+}
+
+/* Custom scrollbar for activity log */
+.activity-log::-webkit-scrollbar {
+    width: 6px;
+}
+
+.activity-log::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 3px;
+}
+
+.activity-log::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.activity-log::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .progress-info {
+        grid-template-columns: 1fr;
+    }
+    
+    .progress-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+    
+    .progress-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+</style>
+
+<div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1><i class="fas fa-robot"></i> Sortify Agent Dashboard</h1>
+        <p>AI-Powered Email Intelligence System</p>
+    </div>
+    
+    <!-- Status Grid -->
+    <div class="status-grid">
+        <div class="status-card">
+            <h3>
+                <span class="status-indicator active" id="agent-indicator"></span>
+                Agent Status
+            </h3>
+            <div class="agent-list" id="agent-list">
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Analysis Agent
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Research Agent
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    LinkedIn Agent
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Category Agent
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3>
+                <span class="status-indicator active" id="gmail-indicator"></span>
+                Gmail Connection
+            </h3>
+            <p>Connected and ready to process emails</p>
+            <div class="mt-2">
+                <small><i class="fas fa-check-circle"></i> Authentication: Active</small><br>
+                <small><i class="fas fa-sync-alt"></i> Last sync: Just now</small>
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3>
+                <span class="status-indicator active"></span>
+                Processing Stats
+            </h3>
+            <div class="email-stats">
+                <div class="stat-item">
+                    <span class="number">1,234</span>
+                    <span class="label">Emails Processed</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number">98.5%</span>
+                    <span class="label">Accuracy Rate</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3>
+                <span class="status-indicator active"></span>
+                System Health
+            </h3>
+            <div class="agent-list">
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    API Server: Online
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Database: Connected
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    AI Models: Loaded
+                </div>
+                <div class="agent-item">
+                    <span class="status-indicator active"></span>
+                    Storage: Available
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Orchestrator Progress Section -->
+    <div class="progress-section" id="progressSection" style="display: none;">
+        <div class="progress-header">
+            <h3><i class="fas fa-cogs"></i> Orchestrator Progress</h3>
+            <span class="progress-status" id="progressStatus">Idle</span>
+        </div>
+        
+        <div class="progress-details">
+            <div class="progress-info">
+                <div class="progress-item">
+                    <span class="progress-label">Current Task:</span>
+                    <span class="progress-value" id="currentTask">Ready</span>
+                </div>
+                <div class="progress-item">
+                    <span class="progress-label">Progress:</span>
+                    <span class="progress-value">
+                        <span id="processedEmails">0</span>/<span id="totalEmails">0</span> emails
+                        (<span id="progressPercentage">0</span>%)
+                    </span>
+                </div>
+                <div class="progress-item">
+                    <span class="progress-label">Current Batch:</span>
+                    <span class="progress-value">
+                        <span id="currentBatch">0</span>/<span id="totalBatches">0</span>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                </div>
+                <div class="progress-text" id="progressText">0%</div>
+            </div>
+        </div>
+        
+        <div class="recent-activity-section">
+            <h4><i class="fas fa-list"></i> Recent Activity</h4>
+            <div class="activity-log" id="activityLog">
+                <div class="activity-item">No recent activity</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Grid -->
+    <div class="actions-grid">
+        <a href="{% url 'emails' %}" class="action-btn">
+            <i class="fas fa-envelope"></i> View All Emails
+        </a>
+        <a href="{% url 'priority_emails' %}" class="action-btn">
+            <i class="fas fa-flag"></i> Priority Emails
+        </a>
+        <a href="{% url 'category_emails' %}" class="action-btn">
+            <i class="fas fa-tags"></i> Category View
+        </a>
+        <a href="{% url 'personalization' %}" class="action-btn">
+            <i class="fas fa-user-cog"></i> Personalization
+        </a>
+        <button class="action-btn" onclick="testAgent1()">
+            <i class="fas fa-brain"></i> Test Analysis Agent
+        </button>
+        <button class="action-btn" onclick="testAgent2()">
+            <i class="fas fa-search"></i> Test Research Agent
+        </button>
+        <button class="action-btn" onclick="testAgent3()">
+            <i class="fas fa-users"></i> Test LinkedIn Agent
+        </button>
+        <button class="action-btn" onclick="testAgent4()">
+            <i class="fas fa-tags"></i> Test Category Agent
+        </button>
+        <button class="action-btn" onclick="startAllAgents()">
+            <i class="fas fa-play"></i> Start All Agents
+        </button>
+        <button class="action-btn" onclick="stopAllAgents()">
+            <i class="fas fa-stop"></i> Stop All Agents
+        </button>
+        <button class="action-btn" onclick="refreshDashboard()">
+            <i class="fas fa-sync-alt"></i> Refresh Status
+        </button>
+    </div>
+    
+    <!-- Results Container -->
+    <div class="result-container" id="actionResult">
+        <p id="resultMessage"></p>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="email-container">
+        <div class="email-header">
+            <h2><i class="fas fa-history"></i> Recent Activity</h2>
+        </div>
+        
+        <div class="email-item">
+            <div class="email-meta">
+                <div class="email-sender">
+                    <i class="fas fa-robot"></i> Analysis Agent
+                </div>
+                <div class="email-date">
+                    <i class="fas fa-clock"></i> 2 minutes ago
+                </div>
+            </div>
+            <div class="email-subject">Processed 15 new emails with 98% accuracy</div>
+            <div class="email-preview">Successfully categorized and analyzed incoming emails from various sources.</div>
+            <div class="email-actions">
+                <span class="email-tag category">Success</span>
+            </div>
+        </div>
+        
+        <div class="email-item">
+            <div class="email-meta">
+                <div class="email-sender">
+                    <i class="fas fa-search"></i> Research Agent
+                </div>
+                <div class="email-date">
+                    <i class="fas fa-clock"></i> 5 minutes ago
+                </div>
+            </div>
+            <div class="email-subject">Enhanced contact profiles for 8 senders</div>
+            <div class="email-preview">Gathered additional context and professional information for email senders.</div>
+            <div class="email-actions">
+                <span class="email-tag category">Completed</span>
+            </div>
+        </div>
+        
+        <div class="email-item">
+            <div class="email-meta">
+                <div class="email-sender">
+                    <i class="fas fa-shield-alt"></i> System Monitor
+                </div>
+                <div class="email-date">
+                    <i class="fas fa-clock"></i> 10 minutes ago
+                </div>
+            </div>
+            <div class="email-subject">System health check completed</div>
+            <div class="email-preview">All agents are running optimally. No issues detected.</div>
+            <div class="email-actions">
+                <span class="email-tag">Status</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function testAgent1() {
+    showResult('Testing Analysis Agent...', 'info');
+    
+    try {
+        const response = await fetch('/api/agents/test/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({agent_id: 'agent1'})
+        });
+        
+        const data = await response.json();
+        
+        if (data.test_status === 'passed') {
+            showResult('Analysis Agent test completed successfully! Ready to process emails.', 'success');
+        } else {
+            showResult('Analysis Agent test failed: ' + (data.error || 'Unknown error'), 'error');
+        }
+    } catch (error) {
+        showResult('Test failed: ' + error.message, 'error');
+    }
+}
+
+async function testAgent2() {
+    showResult('Testing Research Agent...', 'info');
+    
+    try {
+        const response = await fetch('/api/agents/test/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({agent_id: 'agent2'})
+        });
+        
+        const data = await response.json();
+        
+        if (data.test_status === 'passed') {
+            showResult('Research Agent test completed successfully! Ready to gather insights.', 'success');
+        } else {
+            showResult('Research Agent test failed: ' + (data.error || 'Unknown error'), 'error');
+        }
+    } catch (error) {
+        showResult('Test failed: ' + error.message, 'error');
+    }
+}
+
+async function testAgent3() {
+    showResult('Testing Context Database Agent...', 'info');
+    
+    try {
+        const response = await fetch('/api/agents/test/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({agent_id: 'agent3'})
+        });
+        
+        const data = await response.json();
+        
+        if (data.test_status === 'passed') {
+            showResult('Context Database Agent test completed successfully! Ready to manage profiles.', 'success');
+        } else {
+            showResult('Context Database Agent test failed: ' + (data.error || 'Unknown error'), 'error');
+        }
+    } catch (error) {
+        showResult('Test failed: ' + error.message, 'error');
+    }
+}
+
+async function testAgent4() {
+    showResult('Testing Categorization Agent...', 'info');
+    
+    try {
+        const response = await fetch('/api/agents/test/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({agent_id: 'agent4'})
+        });
+        
+        const data = await response.json();
+        
+        if (data.test_status === 'passed') {
+            showResult('Categorization Agent test completed successfully! Ready to categorize emails.', 'success');
+        } else {
+            showResult('Categorization Agent test failed: ' + (data.error || 'Unknown error'), 'error');
+        }
+    } catch (error) {
+        showResult('Test failed: ' + error.message, 'error');
+    }
+}
+
+async function startAllAgents() {
+    showResult('Starting all agents...', 'info');
+    
+    try {
+        const response = await fetch('/api/agents/start/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.action === 'start_all_agents') {
+            const successCount = Object.values(data.results).filter(r => r === 'started').length;
+            showResult(`Started ${successCount} agents successfully! System is ready for email processing.`, 'success');
+            updateAgentStatus('active');
+        } else {
+            showResult('Failed to start agents: ' + (data.error || 'Unknown error'), 'error');
+        }
+    } catch (error) {
+        showResult('Start failed: ' + error.message, 'error');
+    }
+}
+
+async function stopAllAgents() {
+    showResult('Stopping all agents...', 'info');
+    
+    try {
+        const response = await fetch('/api/agents/stop/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.action === 'stop_all_agents') {
+            const successCount = Object.values(data.results).filter(r => r === 'stopped').length;
+            showResult(`Stopped ${successCount} agents successfully.`, 'success');
+            updateAgentStatus('inactive');
+        } else {
+            showResult('Failed to stop agents: ' + (data.error || 'Unknown error'), 'error');
+        }
+    } catch (error) {
+        showResult('Stop failed: ' + error.message, 'error');
+    }
+}
+
+function refreshDashboard() {
+    showResult('Refreshing dashboard...', 'info');
+    
+    fetch('/api/agents/status/')
+        .then(response => response.json())
+        .then(data => {
+            if (data.manager_status) {
+                showResult('Dashboard refreshed successfully!', 'success');
+                // Update agent status indicators
+                updateDashboardStatus(data);
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showResult('Dashboard refresh failed: ' + (data.error || 'Unknown error'), 'error');
+            }
+        })
+        .catch(error => {
+            showResult('Refresh failed: ' + error.message, 'error');
+        });
+}
+
+function updateDashboardStatus(statusData) {
+    // Update agent status indicators based on real data
+    const agents = statusData.agents || {};
+    
+    Object.keys(agents).forEach(agentId => {
+        const agentStatus = agents[agentId];
+        const indicator = document.querySelector(`#${agentId}-indicator`);
+        
+        if (indicator) {
+            if (agentStatus.status === 'active') {
+                indicator.classList.add('active');
+                indicator.classList.remove('error');
+            } else {
+                indicator.classList.remove('active');
+                indicator.classList.add('error');
+            }
+        }
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function updateAgentStatus(status) {
+    const indicators = document.querySelectorAll('.status-indicator');
+    indicators.forEach(indicator => {
+        if (status === 'active') {
+            indicator.classList.add('active');
+        } else {
+            indicator.classList.remove('active');
+        }
+    });
+}
+
+function showResult(message, type = 'success') {
+    const resultContainer = document.getElementById('actionResult');
+    const resultMessage = document.getElementById('resultMessage');
+    
+    resultContainer.className = `result-container show ${type === 'error' ? 'error' : ''}`;
+    resultMessage.innerHTML = `<i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i> ${message}`;
+    
+    setTimeout(() => {
+        resultContainer.classList.remove('show');
+    }, 5000);
+}
+
+// Progress polling variables
+let progressPollingInterval = null;
+let isProgressVisible = false;
+
+// Update progress display
+function updateProgressDisplay(progressData) {
+    const progressSection = document.getElementById('progressSection');
+    const progressStatus = document.getElementById('progressStatus');
+    const currentTask = document.getElementById('currentTask');
+    const processedEmails = document.getElementById('processedEmails');
+    const totalEmails = document.getElementById('totalEmails');
+    const progressPercentage = document.getElementById('progressPercentage');
+    const currentBatch = document.getElementById('currentBatch');
+    const totalBatches = document.getElementById('totalBatches');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const activityLog = document.getElementById('activityLog');
+    
+    // Show progress section if processing OR if recently completed with results
+    if ((progressData.status === 'processing' || 
+         (progressData.status === 'idle' && progressData.processed_emails > 0)) && 
+        !isProgressVisible) {
+        progressSection.style.display = 'block';
+        isProgressVisible = true;
+    }
+    
+    // Update all fields
+    let statusText = progressData.status.charAt(0).toUpperCase() + progressData.status.slice(1);
+    let statusClass = `progress-status status-${progressData.status}`;
+    if (progressData.status === 'idle' && progressData.processed_emails > 0) {
+        statusText = 'Completed';
+        statusClass = 'progress-status status-completed';
+    }
+    progressStatus.textContent = statusText;
+    progressStatus.className = statusClass;
+    
+    currentTask.textContent = progressData.current_task || 'Ready';
+    processedEmails.textContent = progressData.processed_emails || 0;
+    totalEmails.textContent = progressData.total_emails || 0;
+    progressPercentage.textContent = progressData.progress_percentage || 0;
+    currentBatch.textContent = progressData.current_batch || 0;
+    totalBatches.textContent = progressData.total_batches || 0;
+    
+    // Update progress bar
+    const percentage = progressData.progress_percentage || 0;
+    progressFill.style.width = `${percentage}%`;
+    progressText.textContent = `${percentage}%`;
+    
+    // Update activity log
+    if (progressData.recent_activity && progressData.recent_activity.length > 0) {
+        activityLog.innerHTML = progressData.recent_activity
+            .slice(-5) // Last 5 activities
+            .reverse() // Most recent first
+            .map(activity => 
+                `<div class="activity-item">
+                    <i class="fas fa-circle activity-dot"></i>
+                    ${activity}
+                </div>`
+            ).join('');
+    }
+    
+    // Hide progress section only if idle and no processed emails (not just finished)
+    if (progressData.status === 'idle' && 
+        (progressData.processed_emails === 0 || progressData.processed_emails === null) && 
+        isProgressVisible) {
+        setTimeout(() => {
+            if (progressData.status === 'idle' && 
+                (progressData.processed_emails === 0 || progressData.processed_emails === null)) {
+                progressSection.style.display = 'none';
+                isProgressVisible = false;
+            }
+        }, 10000); // Hide after 10 seconds of being truly idle (no processed emails)
+    }
+    
+    // Keep progress visible longer if processing just completed
+    if (progressData.status === 'idle' && 
+        progressData.processed_emails > 0 && 
+        percentage >= 100 && 
+        isProgressVisible) {
+        setTimeout(() => {
+            if (progressData.status === 'idle') {
+                progressSection.style.display = 'none';
+                isProgressVisible = false;
+            }
+        }, 30000); // Keep visible for 30 seconds after completion to show results
+    }
+}
+
+// Poll for progress updates
+async function pollProgress() {
+    try {
+        const response = await fetch('/api/orchestrator/progress/', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            const progressData = await response.json();
+            updateProgressDisplay(progressData);
+        } else {
+            console.error('Failed to fetch progress:', response.statusText);
+        }
+    } catch (error) {
+        console.error('Error polling progress:', error);
+    }
+}
+
+// Start progress polling
+function startProgressPolling() {
+    if (!progressPollingInterval) {
+        progressPollingInterval = setInterval(pollProgress, 2000); // Poll every 2 seconds
+        pollProgress(); // Initial poll
+    }
+}
+
+// Stop progress polling
+function stopProgressPolling() {
+    if (progressPollingInterval) {
+        clearInterval(progressPollingInterval);
+        progressPollingInterval = null;
+    }
+}
+
+// Auto-refresh status every 30 seconds
+setInterval(() => {
+    // In a real application, this would fetch actual status from the server
+    console.log('Auto-refreshing agent status...');
+}, 30000);
+
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    showResult('Dashboard initialized successfully!', 'success');
+    startProgressPolling(); // Start polling for progress updates
+});
+
+// Clean up on page unload
+window.addEventListener('beforeunload', function() {
+    stopProgressPolling();
+});
+</script>
+{% endblock %}

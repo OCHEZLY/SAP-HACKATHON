@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalization - Sortify</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/base44-main.css' %}">
+    <style>
+        .personalization-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .personalization-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .personalization-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        
+        .help-text {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .upload-icon {
+            font-size: 2rem;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area:hover .upload-icon {
+            color: #667eea;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .current-file {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .current-file strong {
+            color: #28a745;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 8px;
+            color: #155724;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* LinkedIn Analysis Summary Styles */
+        .analysis-summary {
+            background: #f8f9ff;
+            border: 1px solid #e6e9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .analysis-summary h4 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .analysis-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .analysis-item strong {
+            color: #555;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .analysis-item span {
+            color: #333;
+            font-size: 0.95rem;
+        }
+        
+        .seniority-badge, .style-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: fit-content;
+        }
+        
+        .seniority-executive {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        
+        .seniority-senior {
+            background: #fff7ed;
+            color: #ea580c;
+            border: 1px solid #fed7aa;
+        }
+        
+        .seniority-mid-level {
+            background: #ecfeff;
+            color: #0891b2;
+            border: 1px solid #a5f3fc;
+        }
+        
+        .seniority-junior {
+            background: #f0fdf4;
+            color: #059669;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .style-formal {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        
+        .style-technical {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+        }
+        
+        .style-casual {
+            background: #f0fdf4;
+            color: #059669;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .style-business-focused {
+            background: #fefce8;
+            color: #ca8a04;
+            border: 1px solid #fde047;
+        }
+        
+        .skills-tags, .priority-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 5px;
+        }
+        
+        .skill-tag {
+            background: #e0f2fe;
+            color: #0e7490;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid #67e8f9;
+        }
+        
+        .priority-tag {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid #fde047;
+        }
+        
+        .skills-item, .priority-item {
+            flex-direction: column;
+        }
+        
+        .companies-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e6e9ff;
+        }
+        
+        .companies-section strong {
+            color: #555;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .personalization-info {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e6e9ff;
+        }
+        
+        @media (min-width: 768px) {
+            .analysis-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .skills-item, .priority-item {
+                grid-column: 1 / -1;
+            }
+        }
+        
+        /* Learning Analysis Redirect Styles */
+        .learning-analysis-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .learning-redirect {
+            text-align: center;
+        }
+        
+        .learning-redirect h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.6rem;
+        }
+        
+        .section-description {
+            color: #666;
+            margin-bottom: 25px;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+        
+        .learning-preview {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .preview-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .stat-number {
+            display: block;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .learning-dashboard-btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .learning-dashboard-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            .preview-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .learning-dashboard-btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="personalization-container">
+        <a href="{% url 'index' %}" class="back-link">← Back to Home</a>
+        
+        <div class="header">
+            <h1>Personalization Settings</h1>
+            <p>Customize your Sortify experience with LinkedIn profile analysis and personal preferences</p>
+        </div>
+        
+        <div class="personalization-sections">
+            <!-- LinkedIn Profile Section -->
+            <div class="section">
+                <h2>📄 LinkedIn Profile</h2>
+                
+                {% if linkedin_profile.pdf_file %}
+                    <div class="current-file">
+                        <strong>Current Profile:</strong> {{ linkedin_profile.pdf_file.name }}
+                        {% if linkedin_profile.analysis_data %}
+                            <span class="status-badge status-completed">Analyzed</span>
+                        {% else %}
+                            <span class="status-badge status-pending">Pending Analysis</span>
+                        {% endif %}
+                        <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+                            Uploaded: {{ linkedin_profile.uploaded_at|date:"M j, Y g:i A" }}
+                        </p>
+                    </div>
+                    
+                    {% if linkedin_profile.analysis_data %}
+                        <div class="analysis-summary">
+                            <h4 style="color: #333; margin-bottom: 15px;">📊 Profile Analysis Summary</h4>
+                            
+                            <div class="analysis-grid">
+                                {% if linkedin_profile.analysis_data.profile_analysis.current_role %}
+                                <div class="analysis-item">
+                                    <strong>Current Role:</strong>
+                                    <span>{{ linkedin_profile.analysis_data.profile_analysis.current_role }}</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if linkedin_profile.analysis_data.profile_analysis.industry %}
+                                <div class="analysis-item">
+                                    <strong>Industry:</strong>
+                                    <span>{{ linkedin_profile.analysis_data.profile_analysis.industry }}</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if linkedin_profile.analysis_data.profile_analysis.seniority_level %}
+                                <div class="analysis-item">
+                                    <strong>Seniority Level:</strong>
+                                    <span class="seniority-badge seniority-{{ linkedin_profile.analysis_data.profile_analysis.seniority_level|lower }}">
+                                        {{ linkedin_profile.analysis_data.profile_analysis.seniority_level }}
+                                    </span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if linkedin_profile.analysis_data.profile_analysis.key_skills %}
+                                <div class="analysis-item skills-item">
+                                    <strong>Key Skills:</strong>
+                                    <div class="skills-tags">
+                                        {% for skill in linkedin_profile.analysis_data.profile_analysis.key_skills|slice:":5" %}
+                                            <span class="skill-tag">{{ skill }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if linkedin_profile.analysis_data.profile_analysis.networking_style %}
+                                <div class="analysis-item">
+                                    <strong>Communication Style:</strong>
+                                    <span class="style-badge style-{{ linkedin_profile.analysis_data.profile_analysis.networking_style|lower }}">
+                                        {{ linkedin_profile.analysis_data.profile_analysis.networking_style }}
+                                    </span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if linkedin_profile.analysis_data.profile_analysis.priority_keywords %}
+                                <div class="analysis-item priority-item">
+                                    <strong>Priority Keywords:</strong>
+                                    <div class="priority-tags">
+                                        {% for keyword in linkedin_profile.analysis_data.profile_analysis.priority_keywords|slice:":6" %}
+                                            <span class="priority-tag">{{ keyword }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            {% if linkedin_profile.analysis_data.profile_analysis.companies %}
+                            <div class="companies-section">
+                                <strong>Associated Companies:</strong>
+                                <p style="margin-top: 5px; color: #666; font-size: 0.9rem;">
+                                    {% for company in linkedin_profile.analysis_data.profile_analysis.companies|slice:":3" %}
+                                        {{ company }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </p>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="personalization-info">
+                                <p style="font-size: 0.85rem; color: #666; font-style: italic; margin-top: 15px;">
+                                    🎯 This analysis will be used to personalize your email prioritization and categorization
+                                </p>
+                            </div>
+                        </div>
+                        
+                        {% if linkedin_profile.analysis_data.learning_analysis %}
+                        <div class="learning-analysis-section">
+                            <div class="learning-redirect">
+                                <h4>🎓 Your Learning Analysis is Ready!</h4>
+                                <p class="section-description">We've generated personalized skill gap analysis, microlearning tips, and career progression insights based on your LinkedIn profile.</p>
+                                
+                                <div class="learning-preview">
+                                    <div class="preview-stats">
+                                        <div class="stat-item">
+                                            <span class="stat-number">{{ linkedin_profile.analysis_data.learning_analysis.skill_gaps|length }}</span>
+                                            <span class="stat-label">Skills to Develop</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-number">{{ linkedin_profile.analysis_data.learning_analysis.microlearning_tips|length }}</span>
+                                            <span class="stat-label">Learning Areas</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-number">{{ linkedin_profile.analysis_data.learning_analysis.learning_checklist|length }}</span>
+                                            <span class="stat-label">Learning Categories</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <a href="{% url 'learning_dashboard' %}" class="learning-dashboard-btn">
+                                        🚀 View Learning Dashboard
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                {% endif %}
+                
+                <form id="linkedinForm" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="upload-area" onclick="document.getElementById('linkedin_pdf').click();">
+                        <div class="upload-icon">📄</div>
+                        <h4>{% if linkedin_profile.pdf_file %}Update{% else %}Upload{% endif %} LinkedIn PDF</h4>
+                        <p>Click here or drag and drop your LinkedIn profile PDF</p>
+                        <input type="file" id="linkedin_pdf" name="linkedin_pdf" class="file-input" accept=".pdf">
+                    </div>
+                    
+                    <div class="loading" id="linkedinLoading">
+                        <div class="spinner"></div>
+                        <p>Analyzing your LinkedIn profile...</p>
+                    </div>
+                    
+                    <div class="success-message" id="linkedinSuccess">
+                        ✅ LinkedIn profile updated and analyzed successfully!
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Personal Preferences Section -->
+            <div class="section">
+                <h2>⚙️ Personal Preferences</h2>
+                
+                <form id="preferencesForm">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="priority_keywords">Priority Keywords</label>
+                        <textarea id="priority_keywords" name="priority_keywords" placeholder="urgent, deadline, meeting, project, client">{{ preferences.priority_keywords }}</textarea>
+                        <div class="help-text">Keywords that indicate high-priority emails</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="work_domains">Work Domains</label>
+                        <textarea id="work_domains" name="work_domains" placeholder="technology, software, consulting, finance">{{ preferences.work_domains }}</textarea>
+                        <div class="help-text">Your industry or work areas</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="important_contacts">Important Contacts</label>
+                        <textarea id="important_contacts" name="important_contacts" placeholder="boss@company.com, @important-domain.com">{{ preferences.important_contacts }}</textarea>
+                        <div class="help-text">Email addresses or domains to prioritize</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="timezone">Timezone</label>
+                        <select id="timezone" name="timezone">
+                            <option value="UTC" {% if preferences.timezone == 'UTC' %}selected{% endif %}>UTC</option>
+                            <option value="US/Eastern" {% if preferences.timezone == 'US/Eastern' %}selected{% endif %}>Eastern Time (US)</option>
+                            <option value="US/Central" {% if preferences.timezone == 'US/Central' %}selected{% endif %}>Central Time (US)</option>
+                            <option value="US/Mountain" {% if preferences.timezone == 'US/Mountain' %}selected{% endif %}>Mountain Time (US)</option>
+                            <option value="US/Pacific" {% if preferences.timezone == 'US/Pacific' %}selected{% endif %}>Pacific Time (US)</option>
+                            <option value="Europe/London" {% if preferences.timezone == 'Europe/London' %}selected{% endif %}>London</option>
+                            <option value="Europe/Paris" {% if preferences.timezone == 'Europe/Paris' %}selected{% endif %}>Paris</option>
+                            <option value="Asia/Tokyo" {% if preferences.timezone == 'Asia/Tokyo' %}selected{% endif %}>Tokyo</option>
+                            <option value="Asia/Singapore" {% if preferences.timezone == 'Asia/Singapore' %}selected{% endif %}>Singapore</option>
+                        </select>
+                    </div>
+                </form>
+                
+                <div class="success-message" id="preferencesSuccess">
+                    ✅ Preferences updated successfully!
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-buttons" style="text-align: center;">
+            <button class="btn btn-primary" onclick="savePreferences()">Save Preferences</button>
+            <button class="btn btn-success" onclick="goToDashboard()">Go to Home</button>
+        </div>
+    </div>
+
+    <script>
+        // LinkedIn file handling
+        document.getElementById('linkedin_pdf').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                uploadLinkedIn(file);
+            }
+        });
+        
+        // Drag and drop handling
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'application/pdf') {
+                document.getElementById('linkedin_pdf').files = files;
+                uploadLinkedIn(files[0]);
+            }
+        });
+        
+        function uploadLinkedIn(file) {
+            const formData = new FormData();
+            formData.append('linkedin_pdf', file);
+            formData.append('action', 'upload_linkedin');
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+            
+            document.getElementById('linkedinLoading').style.display = 'block';
+            document.getElementById('linkedinSuccess').style.display = 'none';
+            
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('linkedinLoading').style.display = 'none';
+                
+                if (data.success) {
+                    document.getElementById('linkedinSuccess').style.display = 'block';
+                    setTimeout(() => {
+                        location.reload(); // Refresh to show updated file info
+                    }, 2000);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                document.getElementById('linkedinLoading').style.display = 'none';
+                alert('Upload failed: ' + error);
+            });
+        }
+        
+        function goToDashboard() {
+            window.location.href = "{% url 'index' %}";
+        }
+        
+        function savePreferences() {
+            const formData = new FormData();
+            formData.append('action', 'save_preferences');
+            formData.append('priority_keywords', document.getElementById('priority_keywords').value);
+            formData.append('work_domains', document.getElementById('work_domains').value);
+            formData.append('important_contacts', document.getElementById('important_contacts').value);
+            formData.append('timezone', document.getElementById('timezone').value);
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+            
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('preferencesSuccess').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('preferencesSuccess').style.display = 'none';
+                    }, 3000);
+                } else {
+                    alert('Error saving preferences: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                alert('Error saving preferences: ' + error);
+            });
+        }
+    </script>
+</body>
+</html>

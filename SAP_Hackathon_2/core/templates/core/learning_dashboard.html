@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Dashboard - Sortify</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/base44-main.css' %}">
+    <style>
+        .learning-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 30px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .learning-navigation {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .nav-item {
+            padding: 12px 25px;
+            margin: 0 5px;
+            border-radius: 10px;
+            background: transparent;
+            border: none;
+            color: #666;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .nav-item:hover:not(.active) {
+            background: #f8f9fa;
+            color: #333;
+        }
+        
+        .learning-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .learning-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Learning Analysis Styles */
+        .learning-subsection {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .learning-subsection h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-description {
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+        
+        /* Skill Gap Analysis */
+        .skill-gaps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .skill-gap-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+        
+        .skill-gap-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .skill-gap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .skill-name {
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+        
+        .importance-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .importance-high { background: #e74c3c; }
+        .importance-medium { background: #f39c12; }
+        .importance-low { background: #27ae60; }
+        
+        .skill-levels {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+        
+        .arrow {
+            font-size: 1.5rem;
+            color: #f39c12;
+        }
+        
+        .skill-reason {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        
+        /* Microlearning Tips */
+        .microlearning-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+        
+        .microlearning-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .microlearning-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+        }
+        
+        .microlearning-card h4 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        
+        .learning-activities {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .daily-tips, .weekly-goals {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .daily-tips ul, .weekly-goals ul {
+            margin: 10px 0 0 0;
+            padding-left: 25px;
+        }
+        
+        .daily-tips li, .weekly-goals li {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .resources {
+            margin-top: 15px;
+        }
+        
+        .resource-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .resource-tag {
+            background: #3498db;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        /* Learning Checklist */
+        .learning-checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .checklist-category {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .checklist-category h4 {
+            color: white;
+            margin: 0;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .checklist-items {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .checklist-item {
+            position: relative;
+        }
+        
+        .checklist-checkbox {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .checklist-label {
+            display: block;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px 20px 20px 55px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .checklist-label:hover {
+            background: #e9ecef;
+            border-color: #3498db;
+        }
+        
+        .checklist-checkbox:checked + .checklist-label {
+            background: #d4edda;
+            border-color: #27ae60;
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .task-title {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+        
+        .difficulty-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .difficulty-beginner { background: #d5f4e6; color: #27ae60; }
+        .difficulty-intermediate { background: #fef9e7; color: #f39c12; }
+        .difficulty-advanced { background: #fadbd8; color: #e74c3c; }
+        
+        .task-details {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .task-outcome {
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.5;
+            margin: 0;
+        }
+        
+        /* Career Progression */
+        .career-progression-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        
+        .career-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+        
+        .career-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .career-card h4 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+        
+        .career-card ul {
+            margin: 0;
+            padding-left: 25px;
+        }
+        
+        .career-card li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        
+        .advancement-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .advancement-skill {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .progress-summary {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .learning-navigation {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .nav-item {
+                margin: 0;
+            }
+            
+            .skill-gaps-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .microlearning-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .career-progression-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .learning-subsection {
+                padding: 20px;
+            }
+            
+            .task-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .task-details {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .progress-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .no-analysis {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .no-analysis-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .no-analysis h3 {
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        .upload-prompt {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+        }
+        
+        .upload-prompt:hover {
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="learning-container">
+        <a href="{% url 'personalization' %}" class="back-link">← Back to Personalization</a>
+        
+        <div class="header">
+            <h1>🎓 Learning Dashboard</h1>
+            <p>Your personalized career development roadmap powered by AI analysis</p>
+        </div>
+        
+        {% if linkedin_profile and linkedin_profile.analysis_data.learning_analysis %}
+            {% with learning=linkedin_profile.analysis_data.learning_analysis %}
+            
+            <div class="progress-summary">
+                <h2>📊 Your Learning Progress Overview</h2>
+                <div class="progress-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ learning.skill_gaps|length }}</div>
+                        <div class="stat-label">Skills to Develop</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ learning.microlearning_tips|length }}</div>
+                        <div class="stat-label">Learning Areas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="completed-tasks">0</div>
+                        <div class="stat-label">Tasks Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-tasks">0</div>
+                        <div class="stat-label">Total Learning Tasks</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="learning-navigation">
+                <button class="nav-item active" onclick="showSection('skill-gaps')">📈 Skill Gaps</button>
+                <button class="nav-item" onclick="showSection('microlearning')">⚡ Microlearning</button>
+                <button class="nav-item" onclick="showSection('checklist')">✅ Learning Plan</button>
+                <button class="nav-item" onclick="showSection('career')">🚀 Career Path</button>
+            </div>
+            
+            <!-- Skill Gap Analysis -->
+            <div id="skill-gaps" class="learning-section active">
+                {% if learning.skill_gaps %}
+                <div class="learning-subsection">
+                    <h3>📈 Skill Gap Analysis</h3>
+                    <p class="section-description">AI-identified skills to develop based on your role, industry trends, and career goals</p>
+                    
+                    <div class="skill-gaps-grid">
+                        {% for gap in learning.skill_gaps %}
+                        <div class="skill-gap-card">
+                            <div class="skill-gap-header">
+                                <span class="skill-name">{{ gap.skill }}</span>
+                                <span class="importance-badge importance-{{ gap.importance|lower }}">{{ gap.importance }}</span>
+                            </div>
+                            <div class="skill-levels">
+                                <span class="current-level">Current: {{ gap.current_level }}</span>
+                                <span class="arrow">→</span>
+                                <span class="target-level">Target: {{ gap.target_level }}</span>
+                            </div>
+                            <p class="skill-reason">{{ gap.reason }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Microlearning Tips -->
+            <div id="microlearning" class="learning-section">
+                {% if learning.microlearning_tips %}
+                <div class="learning-subsection">
+                    <h3>⚡ Microlearning Tips</h3>
+                    <p class="section-description">Daily and weekly actionable steps to build skills efficiently</p>
+                    
+                    <div class="microlearning-grid">
+                        {% for tip in learning.microlearning_tips %}
+                        <div class="microlearning-card">
+                            <h4>{{ tip.skill }}</h4>
+                            
+                            <div class="learning-activities">
+                                <div class="daily-tips">
+                                    <strong>🌅 Daily Actions (15 min):</strong>
+                                    <ul>
+                                        {% for daily_tip in tip.daily_tips %}
+                                        <li>{{ daily_tip }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                
+                                <div class="weekly-goals">
+                                    <strong>🎯 Weekly Goals:</strong>
+                                    <ul>
+                                        {% for goal in tip.weekly_goals %}
+                                        <li>{{ goal }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                
+                                <div class="resources">
+                                    <strong>📚 Recommended Resources:</strong>
+                                    <div class="resource-tags">
+                                        {% for resource in tip.resources %}
+                                        <span class="resource-tag">{{ resource }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Learning Checklist -->
+            <div id="checklist" class="learning-section">
+                {% if learning.learning_checklist %}
+                <div class="learning-subsection">
+                    <h3>✅ Personalized Learning Plan</h3>
+                    <p class="section-description">Structured learning path with clear milestones and progress tracking</p>
+                    
+                    <div class="learning-checklist">
+                        {% for category in learning.learning_checklist %}
+                        <div class="checklist-category">
+                            <h4>
+                                {{ category.category }}
+                                <span class="progress-indicator" id="progress-{{ forloop.counter }}"></span>
+                            </h4>
+                            <div class="checklist-items">
+                                {% for item in category.items %}
+                                <div class="checklist-item">
+                                    <input type="checkbox" id="task_{{ forloop.parentloop.counter }}_{{ forloop.counter }}" class="checklist-checkbox">
+                                    <label for="task_{{ forloop.parentloop.counter }}_{{ forloop.counter }}" class="checklist-label">
+                                        <div class="task-content">
+                                            <div class="task-header">
+                                                <span class="task-title">{{ item.task }}</span>
+                                                <span class="difficulty-badge difficulty-{{ item.difficulty|lower }}">{{ item.difficulty }}</span>
+                                            </div>
+                                            <div class="task-details">
+                                                <span class="estimated-time">⏱️ {{ item.estimated_time }}</span>
+                                                {% if item.prerequisite != "None" %}
+                                                <span class="prerequisite">📋 {{ item.prerequisite }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <p class="task-outcome">🎯 {{ item.outcome }}</p>
+                                        </div>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Career Progression -->
+            <div id="career" class="learning-section">
+                {% if learning.career_progression %}
+                <div class="learning-subsection">
+                    <h3>🚀 Career Progression Insights</h3>
+                    <p class="section-description">Strategic guidance for your career advancement and professional growth</p>
+                    
+                    <div class="career-progression-grid">
+                        {% with career=learning.career_progression %}
+                        {% if career.next_role_suggestions %}
+                        <div class="career-card">
+                            <h4>🎯 Next Role Opportunities</h4>
+                            <ul>
+                                {% for role in career.next_role_suggestions %}
+                                <li>{{ role }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        {% if career.key_skills_for_advancement %}
+                        <div class="career-card">
+                            <h4>⭐ Critical Skills for Advancement</h4>
+                            <div class="advancement-skills">
+                                {% for skill in career.key_skills_for_advancement %}
+                                <span class="advancement-skill">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if career.industry_trends %}
+                        <div class="career-card">
+                            <h4>📊 Industry Trends to Watch</h4>
+                            <ul>
+                                {% for trend in career.industry_trends %}
+                                <li>{{ trend }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        {% if career.networking_focus %}
+                        <div class="career-card">
+                            <h4>🤝 Strategic Networking Focus</h4>
+                            <ul>
+                                {% for focus in career.networking_focus %}
+                                <li>{{ focus }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            {% endwith %}
+        {% else %}
+            <div class="no-analysis">
+                <div class="no-analysis-icon">📚</div>
+                <h3>No Learning Analysis Available</h3>
+                <p>Upload your LinkedIn profile to get personalized skill gap analysis and learning recommendations.</p>
+                <a href="{% url 'personalization' %}" class="upload-prompt">Upload LinkedIn Profile</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Navigation functionality
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.learning-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked nav item
+            event.target.classList.add('active');
+        }
+        
+        // Learning Checklist Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load saved checklist progress from localStorage
+            const checkboxes = document.querySelectorAll('.checklist-checkbox');
+            let totalTasks = checkboxes.length;
+            let completedTasks = 0;
+            
+            checkboxes.forEach(checkbox => {
+                const saved = localStorage.getItem(checkbox.id);
+                if (saved === 'true') {
+                    checkbox.checked = true;
+                    completedTasks++;
+                }
+                
+                // Save progress when checkbox is clicked
+                checkbox.addEventListener('change', function() {
+                    localStorage.setItem(this.id, this.checked);
+                    updateProgress();
+                    updateOverallProgress();
+                });
+            });
+            
+            // Update progress indicator for each category
+            function updateProgress() {
+                const categories = document.querySelectorAll('.checklist-category');
+                let totalCompleted = 0;
+                let totalTasks = 0;
+                
+                categories.forEach((category, index) => {
+                    const categoryCheckboxes = category.querySelectorAll('.checklist-checkbox');
+                    const completed = category.querySelectorAll('.checklist-checkbox:checked').length;
+                    const total = categoryCheckboxes.length;
+                    const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+                    
+                    totalCompleted += completed;
+                    totalTasks += total;
+                    
+                    // Update progress indicator
+                    const progressIndicator = document.getElementById(`progress-${index + 1}`);
+                    if (progressIndicator) {
+                        progressIndicator.textContent = `(${completed}/${total} - ${percentage}%)`;
+                        progressIndicator.style.color = percentage === 100 ? '#27ae60' : 'rgba(255,255,255,0.8)';
+                        progressIndicator.style.fontSize = '0.9rem';
+                        progressIndicator.style.fontWeight = 'normal';
+                    }
+                });
+                
+                // Update overall progress stats
+                document.getElementById('completed-tasks').textContent = totalCompleted;
+                document.getElementById('total-tasks').textContent = totalTasks;
+            }
+            
+            function updateOverallProgress() {
+                updateProgress();
+            }
+            
+            // Initial progress update
+            updateProgress();
+        });
+        
+        // Add smooth scrolling for better UX
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                setTimeout(() => {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
